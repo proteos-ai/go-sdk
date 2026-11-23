@@ -8,6 +8,7 @@ import (
 	connectormodel "go.proteos.ai/model/connector"
 	connectorapi "go.proteos.ai/model/connector/api"
 	sdk "go.proteos.ai/sdk"
+	"go.proteos.ai/sdk/internal/httpx"
 )
 
 const connectionsBasePath = "/connectors/v1/connections"
@@ -92,6 +93,6 @@ func (s *ConnectionService) InvokeMethod(ctx context.Context, id string, method 
 	var out struct {
 		Result json.RawMessage `json:"result"`
 	}
-	err := s.c.Do(ctx, http.MethodPost, connectionsBasePath+"/"+id+"/methods/"+method+"/invoke", params, &out)
+	err := s.c.Do(ctx, http.MethodPost, connectionsBasePath+"/"+id+"/methods/"+method+"/invoke", params, &out, httpx.WithRequestTimeout(sdk.InvokeTimeout))
 	return out.Result, err
 }

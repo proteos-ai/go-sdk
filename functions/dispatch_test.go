@@ -5,9 +5,13 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
+	sdk "go.proteos.ai/sdk"
+	"go.proteos.ai/sdk/functions"
 )
 
 // readBody decodes the request body into a generic map. Tests assert
@@ -116,4 +120,20 @@ func TestDispatch_InvokeGlobalAction_PathAndResultUnwrap(t *testing.T) {
 	got, err := f.Dispatch.InvokeGlobalAction(context.Background(), "rebuild-search-index", json.RawMessage(`{}`))
 	require.NoError(t, err)
 	require.JSONEq(t, `{"rebuiltCount":42}`, string(got))
+}
+
+// An action may run for its full 60s budget, so invoking one must outlast the
+// client's default request timeout rather than abort at it.
+func TestDispatch_InvokeGlobalAction_OutlastsClientDefaultTimeout(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(150 * time.Millisecond)
+		_, _ = w.Write([]byte(`{"result":{"ok":true}}`))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := sdk.NewClient(sdk.WithBaseURL(srv.URL), sdk.WithToken("t"), sdk.WithTimeout(50*time.Millisecond))
+	require.NoError(t, err)
+
+	got, err := functions.New(c).Dispatch.InvokeGlobalAction(context.Background(), "slow", json.RawMessage(`{}`))
+	require.NoError(t, err)
+	require.JSONEq(t, `{"ok":true}`, string(got))
 }

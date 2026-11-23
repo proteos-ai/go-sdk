@@ -18,6 +18,13 @@ type TokenProvider func(context.Context) (string, error)
 // per-request timeout is set.
 const DefaultTimeout = 30 * time.Second
 
+// InvokeTimeout is the request timeout for invoking an action or connector
+// method. Function-service lets one invocation run for 60s and
+// connector-service waits 70s for it, so the caller waits longer than both:
+// the invocation's result, or its own timeout error, reaches the caller
+// instead of a client-side deadline.
+const InvokeTimeout = 75 * time.Second
+
 // Option configures a Client. Apply via NewClient or NewClientFromEnv.
 type Option func(*config)
 

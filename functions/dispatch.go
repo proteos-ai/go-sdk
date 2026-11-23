@@ -7,6 +7,7 @@ import (
 
 	functionsapi "go.proteos.ai/model/functions/api"
 	sdk "go.proteos.ai/sdk"
+	"go.proteos.ai/sdk/internal/httpx"
 )
 
 // DispatchServiceAPI invokes hook and action dispatch endpoints. Used
@@ -84,7 +85,7 @@ func (s *DispatchService) OnAfterDelete(ctx context.Context, entity string, reco
 func (s *DispatchService) InvokeEntityAction(ctx context.Context, entity, recordId, slug string, params json.RawMessage) (json.RawMessage, error) {
 	var out functionsapi.InvokeActionResponse
 	path := "/functions/v1/entities/" + entity + "/records/" + recordId + "/actions/" + slug + "/invoke"
-	err := s.c.Do(ctx, http.MethodPost, path, params, &out)
+	err := s.c.Do(ctx, http.MethodPost, path, params, &out, httpx.WithRequestTimeout(sdk.InvokeTimeout))
 	return out.Result, err
 }
 
@@ -93,6 +94,6 @@ func (s *DispatchService) InvokeEntityAction(ctx context.Context, entity, record
 // function-service).
 func (s *DispatchService) InvokeGlobalAction(ctx context.Context, slug string, params json.RawMessage) (json.RawMessage, error) {
 	var out functionsapi.InvokeActionResponse
-	err := s.c.Do(ctx, http.MethodPost, "/functions/v1/actions/"+slug+"/invoke", params, &out)
+	err := s.c.Do(ctx, http.MethodPost, "/functions/v1/actions/"+slug+"/invoke", params, &out, httpx.WithRequestTimeout(sdk.InvokeTimeout))
 	return out.Result, err
 }
