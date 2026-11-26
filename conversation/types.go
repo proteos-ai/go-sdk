@@ -68,3 +68,15 @@ type ListContactGroupsOptions struct {
 	Search     string `query:"search,omitempty"`
 	ModuleSlug string `query:"module_slug,omitempty"`
 }
+
+// ListMessageTemplatesOptions — ModuleSlug is what makes `pro module`
+// remote-state discovery possible; never remove it. Archived templates are
+// left out unless IsArchived is set.
+type ListMessageTemplatesOptions struct {
+	ListOptions
+	Kind       string `query:"kind,omitempty"`
+	Channel    string `query:"channel,omitempty"`
+	Search     string `query:"search,omitempty"`
+	ModuleSlug string `query:"module_slug,omitempty"`
+	IsArchived bool   `query:"is_archived,omitempty"`
+}
