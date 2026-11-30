@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "key": "x",
+      "title": "x",
+      "logo_url": "x",
+      "offerings": [
+        {
+          "enrichment_type": "x",
+          "required_inputs": [
+            [
+              "x"
+            ]
+          ],
+          "paths": [
+            "x"
+          ],
+          "charge_policy": "x",
+          "is_async": true
+        }
+      ],
+      "web": {
+        "enrichment_type": "x",
+        "required_inputs": [
+          [
+            "x"
+          ]
+        ],
+        "paths": [
+          "x"
+        ],
+        "charge_policy": "x",
+        "is_async": true
+      },
+      "connector_key": "x"
+    }
+  ]
+}

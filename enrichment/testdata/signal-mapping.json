@@ -1,0 +1,42 @@
+{
+  "id": "x",
+  "org_id": "x",
+  "kind": "x",
+  "module_slug": "x",
+  "effects": {
+    "create": [
+      {
+        "ref": "x",
+        "entity_slug": "x",
+        "values": {
+          "k": "v"
+        },
+        "relations": {
+          "k": "x"
+        }
+      }
+    ],
+    "update": [
+      {
+        "target": "x",
+        "attributes": {
+          "k": "v"
+        },
+        "update_policy": "x"
+      }
+    ]
+  },
+  "orphaned": [
+    "x"
+  ],
+  "created_at": "2026-11-28T12:00:00Z",
+  "created_by": {
+    "type": "x",
+    "id": "x"
+  },
+  "updated_at": "2026-11-28T12:00:00Z",
+  "updated_by": {
+    "type": "x",
+    "id": "x"
+  }
+}

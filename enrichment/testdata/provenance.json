@@ -1,0 +1,29 @@
+{
+  "entity_slug": "x",
+  "record_id": "x",
+  "provenance": {
+    "k": {
+      "value": "v",
+      "applied": "x",
+      "confidence": "x",
+      "citations": [
+        {
+          "url": "x",
+          "title": "x"
+        }
+      ],
+      "step": {
+        "kind": "x",
+        "provider": "x",
+        "source": "x",
+        "waterfall_id": "x",
+        "step_index": 1
+      },
+      "enrichment_run_id": "x",
+      "enrichment_item_id": "x",
+      "enrichment_attempt_id": "x",
+      "record_draft_id": "x",
+      "enriched_at": "2026-11-28T12:00:00Z"
+    }
+  }
+}

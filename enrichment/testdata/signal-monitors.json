@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": "x",
+      "org_id": "x",
+      "name": "x",
+      "kind": "x",
+      "subject": {
+        "entity_slug": "x",
+        "record_ids": [
+          "x"
+        ],
+        "records_query": {
+          "filter": {
+            "logical_operator": "and"
+          }
+        }
+      },
+      "config": {
+        "signal_kinds": [
+          "x"
+        ],
+        "connection_id": "x",
+        "connector_key": "x"
+      },
+      "schedule": {
+        "every_days": 1
+      },
+      "provider_ref": "x",
+      "status": "x",
+      "status_detail": "x",
+      "last_run_at": "2026-11-28T12:00:00Z",
+      "next_run_at": "2026-11-28T12:00:00Z",
+      "created_at": "2026-11-28T12:00:00Z",
+      "created_by": {
+        "type": "x",
+        "id": "x"
+      },
+      "updated_at": "2026-11-28T12:00:00Z",
+      "updated_by": {
+        "type": "x",
+        "id": "x"
+      }
+    }
+  ]
+}

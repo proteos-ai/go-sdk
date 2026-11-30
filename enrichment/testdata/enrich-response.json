@@ -1,0 +1,29 @@
+{
+  "enrichment_run_id": "x",
+  "enrichment_item_id": "x",
+  "status": "x",
+  "results": {
+    "k": {
+      "value": "v",
+      "outcome": "x",
+      "is_reused": true,
+      "confidence": "x",
+      "applied": "x",
+      "citations": [
+        {
+          "url": "x",
+          "title": "x"
+        }
+      ],
+      "step": {
+        "kind": "x",
+        "provider": "x",
+        "source": "x",
+        "waterfall_id": "x",
+        "step_index": 1
+      },
+      "enrichment_attempt_id": "x",
+      "error_code": "x"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "key": "x",
+      "input_schema": [
+        [
+          "x"
+        ]
+      ],
+      "output_schema": {
+        "type": "x",
+        "paths": [
+          {
+            "name": "x",
+            "type": "x"
+          }
+        ]
+      }
+    }
+  ],
+  "input_keys": [
+    "x"
+  ]
+}

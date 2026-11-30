@@ -133,6 +133,27 @@ type RecordDraftStatus = datamodel.RecordDraftStatus
 type CreateRecordDraftRequest = dataapi.CreateRecordDraftRequest
 type ApproveRecordDraftRequest = dataapi.ApproveRecordDraftRequest
 type RejectRecordDraftRequest = dataapi.RejectRecordDraftRequest
+type RecordDraftScope = dataapi.RecordDraftScope
+type RecordDraftEvidence = datamodel.RecordDraftEvidence
+type RecordDraftCitation = datamodel.RecordDraftCitation
+type RecordDraftVerdict = datamodel.RecordDraftVerdict
+type RecordDraftItemVerdict = datamodel.RecordDraftItemVerdict
+type RecordDraftProposedValue = datamodel.RecordDraftProposedValue
+
+// ProposedValuesOptions narrows GET /data/v1/record-drafts/proposed-values:
+// EntitySlug is required; RecordIds (at most 200) narrows to those records —
+// values of records a draft would create are returned either way.
+type ProposedValuesOptions struct {
+	EntitySlug string
+	RecordIds  []string
+}
+
+// proposedValuesQuery is ProposedValuesOptions on the wire: record_ids is
+// one comma-separated parameter.
+type proposedValuesQuery struct {
+	EntitySlug string `query:"entity_slug"`
+	RecordIds  string `query:"record_ids,omitempty"`
+}
 
 // ListRecordDraftsOptions filters GET /data/v1/record-drafts: Status defaults
 // to proposed on the server (the review queue); RecordId narrows to drafts

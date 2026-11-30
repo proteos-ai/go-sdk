@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	sdk "go.proteos.ai/sdk"
 )
@@ -16,13 +17,16 @@ type RecordDraftServiceAPI interface {
 	Create(ctx context.Context, req CreateRecordDraftRequest) (RecordDraft, error)
 	Approve(ctx context.Context, id string, req ApproveRecordDraftRequest) (RecordDraft, error)
 	Reject(ctx context.Context, id string, req RejectRecordDraftRequest) (RecordDraft, error)
+	ProposedValues(ctx context.Context, opts ProposedValuesOptions) ([]RecordDraftProposedValue, error)
 }
 
 // RecordDraftService manages record drafts — proposed record writes awaiting
 // a verdict — via the data-service. Create needs record-drafts:write; Approve
 // additionally needs write (create / update / upsert drafts) or delete
-// (delete drafts) on the entity, because the writes run as the caller.
-// approved vs approved_with_changes is derived server-side from the diff.
+// (delete drafts) on every entity whose items are applied, because the writes
+// run as the caller. A draft can hold items of several entities
+// (RecordDraftItem.EntitySlug) that reference each other by transaction_id.
+// The status is derived server-side from the per-item verdicts and the diff.
 type RecordDraftService struct{ c *sdk.Client }
 
 var _ RecordDraftServiceAPI = (*RecordDraftService)(nil)
@@ -43,6 +47,9 @@ func (s *RecordDraftService) Get(ctx context.Context, id string) (RecordDraft, e
 }
 
 // Create proposes a write — nothing is written until the draft is approved.
+// EntitySlug may be left out when every item carries its own. A relation
+// value of the form {"transaction_id": "<another item>"} points at the record
+// that item will have; parents are written first on approve.
 func (s *RecordDraftService) Create(ctx context.Context, req CreateRecordDraftRequest) (RecordDraft, error) {
 	var out RecordDraft
 	err := s.c.Do(ctx, http.MethodPost, recordDraftsBasePath, req, &out)
@@ -50,20 +57,36 @@ func (s *RecordDraftService) Create(ctx context.Context, req CreateRecordDraftRe
 }
 
 // Approve applies the draft as the caller. An empty request applies it as
-// proposed; Items carries the reviewer's edited proposal. Always answers the
-// draft: status approved / approved_with_changes when every item succeeded,
-// else still proposed with per-item Results to fix and re-approve. 409
-// record_draft_not_proposed once resolved.
+// proposed; Items carries the reviewer's edited proposal; TransactionIds and
+// Attributes apply only that part and leave the rest proposed. Always
+// answers the draft: a terminal status once every item has a verdict, else
+// still proposed with Verdicts (what is decided) and per-item Results (what
+// failed, to fix and re-approve). 409 record_draft_not_proposed once
+// resolved; 409 record_draft_already_decided when the scope holds nothing
+// undecided.
 func (s *RecordDraftService) Approve(ctx context.Context, id string, req ApproveRecordDraftRequest) (RecordDraft, error) {
 	var out RecordDraft
 	err := s.c.Do(ctx, http.MethodPost, recordDraftsBasePath+"/"+id+"/approve", req, &out)
 	return out, err
 }
 
-// Reject resolves the draft without applying it. 409
-// record_draft_not_proposed once resolved.
+// Reject declines the draft, or the part TransactionIds and Attributes name,
+// without applying it. 409 record_draft_not_proposed once resolved.
 func (s *RecordDraftService) Reject(ctx context.Context, id string, req RejectRecordDraftRequest) (RecordDraft, error) {
 	var out RecordDraft
 	err := s.c.Do(ctx, http.MethodPost, recordDraftsBasePath+"/"+id+"/reject", req, &out)
 	return out, err
+}
+
+// ProposedValues returns what proposed drafts would still write to records of
+// one entity, flat: one row per value, with the record's current value and
+// the proposer's evidence. It needs read on the entity; records and
+// attributes the caller may not read are left out.
+func (s *RecordDraftService) ProposedValues(ctx context.Context, opts ProposedValuesOptions) ([]RecordDraftProposedValue, error) {
+	var out struct {
+		Data []RecordDraftProposedValue `json:"data"`
+	}
+	query := proposedValuesQuery{EntitySlug: opts.EntitySlug, RecordIds: strings.Join(opts.RecordIds, ",")}
+	err := s.c.DoWithQuery(ctx, http.MethodGet, recordDraftsBasePath+"/proposed-values", &query, nil, &out)
+	return out.Data, err
 }

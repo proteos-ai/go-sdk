@@ -1,0 +1,70 @@
+{
+  "id": "x",
+  "org_id": "x",
+  "research_definition_id": "x",
+  "trigger": "x",
+  "definition": {
+    "source": {
+      "connection_id": "x",
+      "connector_key": "x"
+    },
+    "criteria": {
+      "query": "x",
+      "count": 1,
+      "criteria": [
+        "x"
+      ]
+    },
+    "entity_mapping": {
+      "root": {
+        "entity_slug": "x",
+        "match_key": "x",
+        "update_policy": "x",
+        "criteria_fields": [
+          "x"
+        ],
+        "fields": [
+          {
+            "attribute": "x"
+          }
+        ]
+      },
+      "children": [
+        {
+          "entity_slug": "x",
+          "match_key": "x",
+          "update_policy": "x",
+          "criteria_fields": [
+            "x"
+          ],
+          "fields": [
+            {
+              "attribute": "x"
+            }
+          ],
+          "relation_attribute": "x",
+          "description": "x",
+          "max_per_parent": 1
+        }
+      ]
+    }
+  },
+  "provider_ref": "x",
+  "status": "x",
+  "record_draft_ids": [
+    "x"
+  ],
+  "result_count": 1,
+  "proposed_count": 1,
+  "error": "x",
+  "created_at": "2026-11-28T12:00:00Z",
+  "created_by": {
+    "type": "x",
+    "id": "x"
+  },
+  "updated_at": "2026-11-28T12:00:00Z",
+  "updated_by": {
+    "type": "x",
+    "id": "x"
+  }
+}

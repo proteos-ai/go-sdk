@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "x",
+      "org_id": "x",
+      "research_run_id": "x",
+      "research_definition_id": "x",
+      "parent_research_result_id": "x",
+      "entity_slug": "x",
+      "provider_ref": "x",
+      "raw": {
+        "k": "v"
+      },
+      "values": {
+        "k": "v"
+      },
+      "evidence": {
+        "k": {
+          "label": "x",
+          "citations": [
+            {
+              "url": "x",
+              "title": "x"
+            }
+          ]
+        }
+      },
+      "match_value": "x",
+      "matched_record_id": "x",
+      "proposed_intent": "x",
+      "record_draft_id": "x",
+      "transaction_id": "x",
+      "record_id": "x",
+      "status": "x",
+      "error": "x",
+      "created_at": "2026-11-28T12:00:00Z",
+      "updated_at": "2026-11-28T12:00:00Z"
+    }
+  ]
+}

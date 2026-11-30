@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "id": "x",
+      "org_id": "x",
+      "enrichment_run_id": "x",
+      "record_id": "x",
+      "record_draft_id": "x",
+      "transaction_id": "x",
+      "input": {
+        "k": "x"
+      },
+      "status": "x",
+      "results": {
+        "k": {
+          "value": "v",
+          "outcome": "x",
+          "is_reused": true,
+          "confidence": "x",
+          "applied": "x",
+          "citations": [
+            {
+              "url": "x",
+              "title": "x"
+            }
+          ],
+          "step": {
+            "kind": "x",
+            "provider": "x",
+            "source": "x",
+            "waterfall_id": "x",
+            "step_index": 1
+          },
+          "enrichment_attempt_id": "x",
+          "error_code": "x"
+        }
+      },
+      "error": "x",
+      "waiting_since": "2026-11-28T12:00:00Z",
+      "created_at": "2026-11-28T12:00:00Z",
+      "updated_at": "2026-11-28T12:00:00Z"
+    }
+  ]
+}

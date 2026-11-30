@@ -1,0 +1,24 @@
+{
+  "enrichment_type": "x",
+  "path": "x",
+  "waterfall_id": "x",
+  "triggers": [
+    "x"
+  ],
+  "triggers_since": {
+    "k": "2026-11-28T12:00:00Z"
+  },
+  "when_changed": [
+    "x"
+  ],
+  "refresh_every_days": 1,
+  "apply": "x",
+  "fill_min_confidence": "x",
+  "max_age_days": 1,
+  "input": "x",
+  "inputs_from_related": [
+    "x"
+  ],
+  "related_entity_slug": "x",
+  "orphaned": true
+}

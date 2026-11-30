@@ -1,0 +1,129 @@
+{
+  "id": "x",
+  "org_id": "x",
+  "kind": "x",
+  "status": "x",
+  "entity_slug": "x",
+  "attributes": [
+    "x"
+  ],
+  "resolved_attributes": [
+    {
+      "attribute": {
+        "name": "x",
+        "type": "x",
+        "description": "x",
+        "meta": "v",
+        "enrichment_type": "x",
+        "path": "x",
+        "waterfall_id": "x"
+      },
+      "waterfall": {
+        "id": "x",
+        "org_id": "x",
+        "name": "x",
+        "enrichment_type": "x",
+        "entity_slug": "x",
+        "attribute": "x",
+        "steps": [
+          {
+            "kind": "x",
+            "provider": "x",
+            "enrichment_connection_id": "x"
+          }
+        ],
+        "validation": {
+          "enrichment_type": "x"
+        },
+        "stop_condition": "x",
+        "is_default": true,
+        "status": "x",
+        "created_at": "2026-11-28T12:00:00Z",
+        "created_by": {
+          "type": "x",
+          "id": "x"
+        },
+        "updated_at": "2026-11-28T12:00:00Z",
+        "updated_by": {
+          "type": "x",
+          "id": "x"
+        }
+      },
+      "block": {
+        "enrichment_type": "x",
+        "path": "x",
+        "waterfall_id": "x",
+        "triggers": [
+          "x"
+        ],
+        "triggers_since": {
+          "k": "2026-11-28T12:00:00Z"
+        },
+        "when_changed": [
+          "x"
+        ],
+        "refresh_every_days": 1,
+        "apply": "x",
+        "fill_min_confidence": "x",
+        "max_age_days": 1,
+        "input": "x",
+        "inputs_from_related": [
+          "x"
+        ],
+        "related_entity_slug": "x"
+      },
+      "validation_waterfall": {
+        "id": "x",
+        "org_id": "x",
+        "name": "x",
+        "enrichment_type": "x",
+        "entity_slug": "x",
+        "attribute": "x",
+        "steps": [
+          {
+            "kind": "x",
+            "provider": "x",
+            "enrichment_connection_id": "x"
+          }
+        ],
+        "validation": {
+          "enrichment_type": "x"
+        },
+        "stop_condition": "x",
+        "is_default": true,
+        "status": "x",
+        "created_at": "2026-11-28T12:00:00Z",
+        "created_by": {
+          "type": "x",
+          "id": "x"
+        },
+        "updated_at": "2026-11-28T12:00:00Z",
+        "updated_by": {
+          "type": "x",
+          "id": "x"
+        }
+      }
+    }
+  ],
+  "origin": {
+    "record_event_id": "x",
+    "is_scheduled_refresh": true,
+    "research_run_id": "x"
+  },
+  "trigger": "x",
+  "record_draft_ids": [
+    "x"
+  ],
+  "item_count": 1,
+  "completed_count": 1,
+  "created_at": "2026-11-28T12:00:00Z",
+  "created_by": {
+    "type": "x",
+    "id": "x"
+  },
+  "updated_at": "2026-11-28T12:00:00Z",
+  "updated_by": {
+    "type": "x",
+    "id": "x"
+  }
+}

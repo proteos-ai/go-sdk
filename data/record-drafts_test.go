@@ -174,3 +174,43 @@ func TestRecordDraftService_Reject_PostsReason(t *testing.T) {
 	require.NotNil(t, got.Reason)
 	require.Equal(t, "wrong customer", *got.Reason)
 }
+
+func TestRecordDraftService_Approve_ScopeAndReferencesOnTheWire(t *testing.T) {
+	var body map[string]any
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "/data/v1/record-drafts/d1/approve", r.URL.Path)
+		raw, _ := io.ReadAll(r.Body)
+		require.NoError(t, json.Unmarshal(raw, &body))
+		_, _ = w.Write([]byte(`{"id":"d1","entity_slug":"contact","entity_slugs":["account","contact"],"status":"proposed","items":[{"transaction_id":"2","entity_slug":"contact","id":"r1","data":{"account":{"transaction_id":"1"}},"evidence":{"account":{"label":"Imprint","confidence":0.7}}}],"verdicts":[{"transaction_id":"2","attributes":{"title":"accepted"}}]}`))
+	})
+	got, err := d.RecordDrafts.Approve(context.Background(), "d1", data.ApproveRecordDraftRequest{
+		RecordDraftScope: data.RecordDraftScope{TransactionIds: []string{"2"}, Attributes: []string{"title"}},
+	})
+	require.NoError(t, err)
+	// The scope is flat on the request, next to items — not nested.
+	require.Equal(t, []any{"2"}, body["transaction_ids"])
+	require.Equal(t, []any{"title"}, body["attributes"])
+	require.NotContains(t, body, "items")
+	require.Equal(t, []string{"account", "contact"}, got.EntitySlugs)
+	require.Equal(t, "contact", got.Items[0].EntitySlug)
+	require.Equal(t, "Imprint", got.Items[0].Evidence["account"].Label)
+	require.Equal(t, datamodel.RecordDraftVerdictAccepted, got.Verdicts[0].Attributes["title"])
+}
+
+func TestRecordDraftService_ProposedValues(t *testing.T) {
+	var seenQuery url.Values
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodGet, r.Method)
+		require.Equal(t, "/data/v1/record-drafts/proposed-values", r.URL.Path)
+		seenQuery = r.URL.Query()
+		_, _ = w.Write([]byte(`{"data":[{"record_id":"r1","attribute":"title","current":"Engineer","proposed":"CTO","evidence":{"label":"LinkedIn"},"record_draft_id":"d1","transaction_id":"1","created_at":"2026-11-28T10:00:00Z"},{"attribute":"name","current":null,"proposed":"Jane","record_draft_id":"d2","transaction_id":"2","created_at":"2026-11-28T11:00:00Z"}]}`))
+	})
+	got, err := d.RecordDrafts.ProposedValues(context.Background(), data.ProposedValuesOptions{EntitySlug: "contact", RecordIds: []string{"r1", "r2"}})
+	require.NoError(t, err)
+	require.Equal(t, "contact", seenQuery.Get("entity_slug"))
+	require.Equal(t, "r1,r2", seenQuery.Get("record_ids"))
+	require.Len(t, got, 2)
+	require.Equal(t, "CTO", got[0].Proposed)
+	require.Equal(t, "LinkedIn", got[0].Evidence.Label)
+	require.Empty(t, got[1].RecordId, "a value of a record the draft would create has no record_id")
+}

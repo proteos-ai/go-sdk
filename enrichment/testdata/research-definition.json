@@ -1,0 +1,67 @@
+{
+  "id": "x",
+  "org_id": "x",
+  "name": "x",
+  "source": {
+    "connection_id": "x",
+    "connector_key": "x"
+  },
+  "criteria": {
+    "query": "x",
+    "count": 1,
+    "criteria": [
+      "x"
+    ]
+  },
+  "entity_mapping": {
+    "root": {
+      "entity_slug": "x",
+      "match_key": "x",
+      "update_policy": "x",
+      "criteria_fields": [
+        "x"
+      ],
+      "fields": [
+        {
+          "attribute": "x"
+        }
+      ]
+    },
+    "children": [
+      {
+        "entity_slug": "x",
+        "match_key": "x",
+        "update_policy": "x",
+        "criteria_fields": [
+          "x"
+        ],
+        "fields": [
+          {
+            "attribute": "x"
+          }
+        ],
+        "relation_attribute": "x",
+        "description": "x",
+        "max_per_parent": 1
+      }
+    ]
+  },
+  "triggers": [
+    "x"
+  ],
+  "schedule": {
+    "every_days": 1
+  },
+  "next_run_at": "2026-11-28T12:00:00Z",
+  "status": "x",
+  "created_at": "2026-11-28T12:00:00Z",
+  "created_by": {
+    "type": "x",
+    "id": "x"
+  },
+  "updated_at": "2026-11-28T12:00:00Z",
+  "updated_by": {
+    "type": "x",
+    "id": "x"
+  }
+}
