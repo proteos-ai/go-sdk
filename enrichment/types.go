@@ -89,6 +89,36 @@ type Attribute struct {
 	Path           string `json:"path,omitempty"`
 	// WaterfallId pins a waterfall, ahead of every default.
 	WaterfallId string `json:"waterfall_id,omitempty"`
+	// Transform maps what was found onto the attribute's type; with it, the
+	// path may be of any type.
+	Transform *Transform `json:"transform,omitempty"`
+	// DeriveFrom names other attributes the value is worked out from, by
+	// Transform, without a provider call.
+	DeriveFrom []string `json:"derive_from,omitempty"`
+}
+
+// Transform says how a found value becomes the attribute's: a value that
+// fits as it is (an enum label, a number in text) is taken, anything else is
+// mapped by a model.
+type Transform struct {
+	Instructions string `json:"instructions,omitempty"`
+	// ModelId is the model that maps; empty is the platform's default.
+	ModelId string `json:"model_id,omitempty"`
+}
+
+// Mapping methods: the value fit as it was (exact), or a model mapped it.
+const (
+	MappingMethodExact = "exact"
+	MappingMethodModel = "model"
+)
+
+// ValueMapping is how a found value became the attribute's.
+type ValueMapping struct {
+	// From is the value that was found; for a derived attribute, the values
+	// it was worked out from, by attribute.
+	From    any    `json:"from"`
+	Method  string `json:"method"`
+	ModelId string `json:"model_id,omitempty"`
 }
 
 // EnrichAttribute is one entry of EnrichRequest.Attributes: the name of a
@@ -160,6 +190,13 @@ type AttributeResult struct {
 	// ErrorCode says why an attribute has no value when its outcome is error
 	// or skipped.
 	ErrorCode string `json:"error_code,omitempty"`
+	// Verification is what a model judge said about the value; for an
+	// attribute without one, about the last value it rejected.
+	Verification *Verification `json:"verification,omitempty"`
+	// Mapping is how the value was mapped onto the attribute's type, for an
+	// attribute with a transform. ErrorCode not_mappable: the found value
+	// maps onto nothing the attribute holds.
+	Mapping *ValueMapping `json:"mapping,omitempty"`
 }
 
 // Citation is one source of a value a web step found.
@@ -198,6 +235,8 @@ type AttributeProvenance struct {
 	EnrichmentItemId    string      `json:"enrichment_item_id"`
 	EnrichmentAttemptId string      `json:"enrichment_attempt_id,omitempty"`
 	RecordDraftId       string      `json:"record_draft_id,omitempty"`
+	// Verification is what a model judge said about the value.
+	Verification *Verification `json:"verification,omitempty"`
 	// EnrichedAt is when the run found the value.
 	EnrichedAt time.Time `json:"enriched_at"`
 }
@@ -329,6 +368,9 @@ type Block struct {
 	Apply             string     `json:"apply,omitempty"`
 	FillMinConfidence Confidence `json:"fill_min_confidence,omitempty"`
 	MaxAgeDays        int        `json:"max_age_days,omitempty"`
+	// Transform and DeriveFrom: see Attribute.
+	Transform         *Transform `json:"transform,omitempty"`
+	DeriveFrom        []string   `json:"derive_from,omitempty"`
 	Input             string     `json:"input,omitempty"`
 	InputsFromRelated []string   `json:"inputs_from_related,omitempty"`
 	// RelatedEntitySlug is set by the service; a caller's value is ignored.
@@ -390,12 +432,67 @@ type WaterfallStep struct {
 	Kind                   string `json:"kind"`
 	Provider               string `json:"provider,omitempty"`
 	EnrichmentConnectionId string `json:"enrichment_connection_id,omitempty"`
+	// IsDisabled leaves the step out of runs. A waterfall needs one step
+	// that is not disabled.
+	IsDisabled bool `json:"is_disabled,omitempty"`
+	// SourceType is what a provider step asks its provider for when that is
+	// not the waterfall's type, such as company_profile for an org's own
+	// type. OutputMapping then reads it as the waterfall's type.
+	SourceType string `json:"source_type,omitempty"`
+	// OutputMapping names where in the step's answer each part of the
+	// waterfall's type is found: {"value": "employee_count"} for a type
+	// with a single value, or by output path. A connection step's mapping
+	// reads its routine's result, in place of its connection's mapping.
+	OutputMapping map[string]string `json:"output_mapping,omitempty"`
 }
 
 // WaterfallValidation checks every hit through the default waterfall of
 // another enrichment type.
 type WaterfallValidation struct {
-	EnrichmentType string `json:"enrichment_type"`
+	// Kind is "waterfall" (the default) or "model".
+	Kind string `json:"kind,omitempty"`
+	// EnrichmentType is the type whose default waterfall checks a hit, for
+	// kind waterfall.
+	EnrichmentType string `json:"enrichment_type,omitempty"`
+	// Evaluator, Instructions, Checks, Context and the probability bands
+	// configure a model judge (kind model). Checks are keyed by output path,
+	// "value" for a type with a single value.
+	Evaluator            *ModelEvaluator       `json:"evaluator,omitempty"`
+	Instructions         string                `json:"instructions,omitempty"`
+	Checks               map[string]ValueCheck `json:"checks,omitempty"`
+	Context              []string              `json:"context,omitempty"`
+	AcceptMinProbability *float64              `json:"accept_min_probability,omitempty"`
+	RejectMaxProbability *float64              `json:"reject_max_probability,omitempty"`
+}
+
+// ModelEvaluator is how a judge runs: "decide" (calibrated yes or no) or
+// "reason" (a written verdict), on ModelId or agent-service's default.
+type ModelEvaluator struct {
+	Kind    string `json:"kind"`
+	ModelId string `json:"model_id,omitempty"`
+}
+
+// ValueCheck is what the judge asks about one part of a hit.
+type ValueCheck struct {
+	Instructions string         `json:"instructions"`
+	Criteria     *CheckCriteria `json:"criteria,omitempty"`
+}
+
+// CheckCriteria spells out when a value is plausible and when it is not.
+type CheckCriteria struct {
+	True  string `json:"true"`
+	False string `json:"false"`
+}
+
+// Verification is a model judge's verdict on one part of a hit: accepted,
+// rejected or unverified.
+type Verification struct {
+	Verdict     string   `json:"verdict"`
+	Probability *float64 `json:"probability,omitempty"`
+	Why         string   `json:"why,omitempty"`
+	ModelId     string   `json:"model_id,omitempty"`
+	Value       any      `json:"value,omitempty"`
+	StepIndex   int      `json:"step_index"`
 }
 
 // CreateWaterfallRequest is an org's new waterfall.
@@ -452,6 +549,11 @@ func (patch PatchWaterfallRequest) MarshalJSON() ([]byte, error) {
 // EnrichmentType is one thing that can be asked for.
 type EnrichmentType struct {
 	Key string `json:"key"`
+	// Name, Description and OrgId are set on an org's own type; OrgId ""
+	// is one of the platform's.
+	Name        string `json:"name,omitempty"`
+	Description string `json:"description,omitempty"`
+	OrgId       string `json:"org_id,omitempty"`
 	// InputSchema lists the sets of input keys any one of which is enough.
 	InputSchema  [][]string   `json:"input_schema"`
 	OutputSchema OutputSchema `json:"output_schema"`
@@ -463,8 +565,29 @@ type OutputSchema struct {
 }
 
 type OutputPath struct {
-	Name string `json:"name"`
-	Type string `json:"type"`
+	Name        string `json:"name"`
+	Type        string `json:"type"`
+	Description string `json:"description,omitempty"`
+}
+
+// CreateEnrichmentTypeRequest defines one of the org's own enrichment
+// types. Output types: string, number, boolean, string_list, or object with
+// paths of those.
+type CreateEnrichmentTypeRequest struct {
+	Key          string       `json:"key"`
+	Name         string       `json:"name"`
+	Description  string       `json:"description"`
+	InputSchema  [][]string   `json:"input_schema"`
+	OutputSchema OutputSchema `json:"output_schema"`
+}
+
+// PatchEnrichmentTypeRequest changes the members it names. Paths can be
+// added; existing ones keep their name and type.
+type PatchEnrichmentTypeRequest struct {
+	Name         *string       `json:"name,omitempty"`
+	Description  *string       `json:"description,omitempty"`
+	InputSchema  *[][]string   `json:"input_schema,omitempty"`
+	OutputSchema *OutputSchema `json:"output_schema,omitempty"`
 }
 
 // EnrichmentTypes is the catalog of enrichment types, with the input keys an
@@ -541,6 +664,31 @@ type EnrichmentConnectionConfig struct {
 	// for a type with a single value, or {"title": "job.title"} by output
 	// path for a profile.
 	OutputMapping map[string]string `json:"output_mapping"`
+	// FixedInputs are values the routine always gets, by its input name:
+	// {"country": "DE"}. An input is mapped or fixed, not both.
+	FixedInputs map[string]string `json:"fixed_inputs,omitempty"`
+}
+
+// TestEnrichmentConnectionRequest runs a routine once with a config that
+// may not be saved yet, with a value for each input key it maps. It spends
+// one run of the org's own credits.
+type TestEnrichmentConnectionRequest struct {
+	ConnectionId string                     `json:"connection_id"`
+	Config       EnrichmentConnectionConfig `json:"config"`
+	Input        map[string]string          `json:"input"`
+}
+
+// TestEnrichmentConnectionResponse is what the routine returned, as it came
+// and as its non-empty values by dotted path.
+type TestEnrichmentConnectionResponse struct {
+	Result map[string]any `json:"result"`
+	Fields []ResultField  `json:"fields"`
+}
+
+// ResultField is one value of a routine's result and its path.
+type ResultField struct {
+	Path  string `json:"path"`
+	Value any    `json:"value"`
 }
 
 // CreateEnrichmentConnectionRequest binds one of the org's connections to a

@@ -93,6 +93,15 @@ func (s *RunService) Cancel(ctx context.Context, id string) (Run, error) {
 	return out, err
 }
 
+// ListRecordItems returns what the latest runs over records found for one
+// record, newest first (at most 20), whatever their status.
+func (s *RunService) ListRecordItems(ctx context.Context, entitySlug string, recordId string) ([]Item, error) {
+	var out dataList[Item]
+	query := url.Values{"entity_slug": {entitySlug}, "record_id": {recordId}}
+	err := s.c.Do(ctx, http.MethodGet, basePath+"/enrichment-items?"+query.Encode(), nil, &out)
+	return out.Data, err
+}
+
 // Provenance returns where the values of one record came from: per
 // attribute, the enrichment that found the value the record holds now and
 // wrote it, or suggested it to a reviewer who accepted it. An attribute
@@ -223,6 +232,14 @@ func (s *ConnectionService) Patch(ctx context.Context, id string, req PatchEnric
 // skipped from then on.
 func (s *ConnectionService) Delete(ctx context.Context, id string) error {
 	return s.c.Do(ctx, http.MethodDelete, connectionPath(id), nil, nil)
+}
+
+// Test runs a routine once with a config that may not be saved yet, on the
+// org's own credits. It saves nothing.
+func (s *ConnectionService) Test(ctx context.Context, req TestEnrichmentConnectionRequest) (TestEnrichmentConnectionResponse, error) {
+	var out TestEnrichmentConnectionResponse
+	err := s.c.Do(ctx, http.MethodPost, basePath+"/enrichment-connections/test", req, &out)
+	return out, err
 }
 
 // ResearchService manages research definitions and their runs. A definition
@@ -431,4 +448,22 @@ func (s *CatalogService) Providers(ctx context.Context) ([]Provider, error) {
 	var out dataList[Provider]
 	err := s.c.Do(ctx, http.MethodGet, basePath+"/providers", nil, &out)
 	return out.Data, err
+}
+
+// CreateEnrichmentType defines one of the org's own enrichment types.
+func (s *CatalogService) CreateEnrichmentType(ctx context.Context, req CreateEnrichmentTypeRequest) (EnrichmentType, error) {
+	var out EnrichmentType
+	err := s.c.Do(ctx, http.MethodPost, basePath+"/enrichment-types", req, &out)
+	return out, err
+}
+
+func (s *CatalogService) PatchEnrichmentType(ctx context.Context, key string, req PatchEnrichmentTypeRequest) (EnrichmentType, error) {
+	var out EnrichmentType
+	err := s.c.Do(ctx, http.MethodPatch, basePath+"/enrichment-types/"+url.PathEscape(key), req, &out)
+	return out, err
+}
+
+// DeleteEnrichmentType is refused while one of the org's waterfalls fills it.
+func (s *CatalogService) DeleteEnrichmentType(ctx context.Context, key string) error {
+	return s.c.Do(ctx, http.MethodDelete, basePath+"/enrichment-types/"+url.PathEscape(key), nil, nil)
 }
