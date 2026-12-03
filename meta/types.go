@@ -9,6 +9,7 @@ package meta
 
 import (
 	"go.proteos.ai/model/common"
+	datamodel "go.proteos.ai/model/data"
 	"go.proteos.ai/model/meta"
 )
 
@@ -170,8 +171,11 @@ type CreateListRequest struct {
 	Actions         []metamodel.PageAction    `json:"actions,omitempty"`
 	SelectionMode   metamodel.SelectionMode   `json:"selection_mode,omitempty"`
 	SuggestionsMode metamodel.SuggestionsMode `json:"suggestions_mode,omitempty"`
-	Sorting         []metamodel.SortConfig    `json:"sorting"`
-	Filters         []common.FilterGroup      `json:"filters"`
+	// SuggestionsSourceTypes: nil leaves an existing list's types alone on
+	// an upsert; a pointer to an empty list clears them.
+	SuggestionsSourceTypes *[]datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
+	Sorting                []metamodel.SortConfig             `json:"sorting"`
+	Filters                []common.FilterGroup               `json:"filters"`
 }
 
 type UpdateListRequest struct {
@@ -180,8 +184,10 @@ type UpdateListRequest struct {
 	Actions         *[]metamodel.PageAction    `json:"actions,omitempty"`
 	SelectionMode   *metamodel.SelectionMode   `json:"selection_mode,omitempty"`
 	SuggestionsMode *metamodel.SuggestionsMode `json:"suggestions_mode,omitempty"`
-	Sorting         *[]metamodel.SortConfig    `json:"sorting,omitempty"`
-	Filters         *[]common.FilterGroup      `json:"filters,omitempty"`
+	// SuggestionsSourceTypes: nil leaves them alone, a pointer to [] clears them.
+	SuggestionsSourceTypes *[]datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
+	Sorting                *[]metamodel.SortConfig            `json:"sorting,omitempty"`
+	Filters                *[]common.FilterGroup              `json:"filters,omitempty"`
 }
 
 // ----------------------------------------------------------------------

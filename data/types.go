@@ -143,16 +143,24 @@ type RecordDraftProposedValue = datamodel.RecordDraftProposedValue
 // ProposedValuesOptions narrows GET /data/v1/record-drafts/proposed-values:
 // EntitySlug is required; RecordIds (at most 200) narrows to those records —
 // values of records a draft would create are returned either way.
+// SourceTypes keeps drafts of those source types (not_set: drafts without
+// one); EnrichmentRunIds / ResearchRunIds keep drafts those runs proposed.
 type ProposedValuesOptions struct {
-	EntitySlug string
-	RecordIds  []string
+	EntitySlug       string
+	RecordIds        []string
+	SourceTypes      []datamodel.RecordDraftSourceType
+	EnrichmentRunIds []string
+	ResearchRunIds   []string
 }
 
-// proposedValuesQuery is ProposedValuesOptions on the wire: record_ids is
+// proposedValuesQuery is ProposedValuesOptions on the wire: every list is
 // one comma-separated parameter.
 type proposedValuesQuery struct {
-	EntitySlug string `query:"entity_slug"`
-	RecordIds  string `query:"record_ids,omitempty"`
+	EntitySlug       string `query:"entity_slug"`
+	RecordIds        string `query:"record_ids,omitempty"`
+	SourceTypes      string `query:"source_types,omitempty"`
+	EnrichmentRunIds string `query:"enrichment_run_ids,omitempty"`
+	ResearchRunIds   string `query:"research_run_ids,omitempty"`
 }
 
 // ListRecordDraftsOptions filters GET /data/v1/record-drafts: Status defaults

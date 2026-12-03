@@ -86,7 +86,13 @@ func (s *RecordDraftService) ProposedValues(ctx context.Context, opts ProposedVa
 	var out struct {
 		Data []RecordDraftProposedValue `json:"data"`
 	}
-	query := proposedValuesQuery{EntitySlug: opts.EntitySlug, RecordIds: strings.Join(opts.RecordIds, ",")}
+	sourceTypes := make([]string, 0, len(opts.SourceTypes))
+	for _, sourceType := range opts.SourceTypes {
+		sourceTypes = append(sourceTypes, string(sourceType))
+	}
+	query := proposedValuesQuery{EntitySlug: opts.EntitySlug, RecordIds: strings.Join(opts.RecordIds, ","),
+		SourceTypes: strings.Join(sourceTypes, ","), EnrichmentRunIds: strings.Join(opts.EnrichmentRunIds, ","),
+		ResearchRunIds: strings.Join(opts.ResearchRunIds, ",")}
 	err := s.c.DoWithQuery(ctx, http.MethodGet, recordDraftsBasePath+"/proposed-values", &query, nil, &out)
 	return out.Data, err
 }

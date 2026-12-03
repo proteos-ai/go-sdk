@@ -213,4 +213,13 @@ func TestRecordDraftService_ProposedValues(t *testing.T) {
 	require.Equal(t, "CTO", got[0].Proposed)
 	require.Equal(t, "LinkedIn", got[0].Evidence.Label)
 	require.Empty(t, got[1].RecordId, "a value of a record the draft would create has no record_id")
+	require.False(t, seenQuery.Has("source_types"), "no filter, no parameter")
+
+	_, err = d.RecordDrafts.ProposedValues(context.Background(), data.ProposedValuesOptions{EntitySlug: "contact",
+		SourceTypes:    []datamodel.RecordDraftSourceType{datamodel.RecordDraftSourceTypeResearchRun, datamodel.RecordDraftSourceTypeNotSet},
+		ResearchRunIds: []string{"rr-1", "rr-2"}})
+	require.NoError(t, err)
+	require.Equal(t, "research_run,not_set", seenQuery.Get("source_types"))
+	require.Equal(t, "rr-1,rr-2", seenQuery.Get("research_run_ids"))
+	require.False(t, seenQuery.Has("enrichment_run_ids"))
 }
