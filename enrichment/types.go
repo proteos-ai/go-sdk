@@ -97,14 +97,23 @@ type Attribute struct {
 	DeriveFrom []string `json:"derive_from,omitempty"`
 }
 
-// Transform says how a found value becomes the attribute's: a value that
-// fits as it is (an enum label, a number in text) is taken, anything else is
-// mapped by a model.
+// Transform says how a found value becomes the attribute's. In mode
+// when_needed (the default) a value that fits as it is (an enum label, a
+// number in text) is taken and anything else is mapped by a model; in mode
+// always every value is, to filter or reformat it.
 type Transform struct {
+	// Mode is TransformModeWhenNeeded (also when empty) or TransformModeAlways.
+	Mode         string `json:"mode,omitempty"`
 	Instructions string `json:"instructions,omitempty"`
 	// ModelId is the model that maps; empty is the platform's default.
 	ModelId string `json:"model_id,omitempty"`
 }
+
+// Transform modes: when the model maps a found value.
+const (
+	TransformModeWhenNeeded = "when_needed"
+	TransformModeAlways     = "always"
+)
 
 // Mapping methods: the value fit as it was (exact), or a model mapped it.
 const (
@@ -250,6 +259,9 @@ type CreateRunRequest struct {
 	RecordsQuery *RecordsQuery `json:"records_query,omitempty"`
 	// Attributes names the mapped targets to fill; without it, all of them.
 	Attributes []string `json:"attributes,omitempty"`
+	// ApplyOverride replaces the mapping's apply level for every attribute
+	// of this run; zero keeps what the mapping says.
+	ApplyOverride
 	// WaitSeconds (0–30) is how long the request waits for the run to finish.
 	WaitSeconds int `json:"wait_seconds,omitempty"`
 }
@@ -258,6 +270,17 @@ type CreateRunRequest struct {
 // own dialect, the one data-service takes as _filter.
 type RecordsQuery struct {
 	Filter *common.FilterGroup `json:"filter"`
+}
+
+// ApplyOverride is what a run does with what it finds, in place of every
+// mapped target's apply and fill_min_confidence. Empty fields keep the
+// mapping's.
+type ApplyOverride struct {
+	// Apply is ApplySuggest, ApplyFillEmpty or ApplyFill.
+	Apply string `json:"apply,omitempty"`
+	// FillMinConfidence is the lowest confidence a value is written directly
+	// with: high or medium. Only with ApplyFillEmpty or ApplyFill.
+	FillMinConfidence Confidence `json:"fill_min_confidence,omitempty"`
 }
 
 // RunResponse answers POST /enrichment-runs.
@@ -282,7 +305,10 @@ type Run struct {
 	ResolvedAttributes json.RawMessage `json:"resolved_attributes,omitempty"`
 	Origin             RunOrigin       `json:"origin"`
 	// Trigger says why the run started.
-	Trigger        RunTrigger     `json:"trigger"`
+	Trigger RunTrigger `json:"trigger"`
+	// ApplyOverride is what the caller set in place of the mapping's apply
+	// level; zero when the mapping decided.
+	ApplyOverride
 	RecordDraftIds []string       `json:"record_draft_ids,omitempty"`
 	ItemCount      int            `json:"item_count"`
 	CompletedCount int            `json:"completed_count"`
@@ -375,6 +401,17 @@ type Block struct {
 	InputsFromRelated []string   `json:"inputs_from_related,omitempty"`
 	// RelatedEntitySlug is set by the service; a caller's value is ignored.
 	RelatedEntitySlug string `json:"related_entity_slug,omitempty"`
+}
+
+// IsTarget reports whether the block asks for its attribute to be filled, as
+// the service sees it. A block that sets nothing is a target too (the web
+// fills it); one that only names an input or a relation's inputs is not.
+func (block Block) IsTarget() bool {
+	hasTargetKey := block.EnrichmentType != "" || block.Path != "" || block.WaterfallId != "" ||
+		len(block.Triggers) > 0 || len(block.WhenChanged) > 0 || block.RefreshEveryDays != 0 ||
+		block.Apply != "" || block.FillMinConfidence != "" || block.MaxAgeDays != 0 ||
+		block.Transform != nil || len(block.DeriveFrom) > 0
+	return hasTargetKey || (block.Input == "" && len(block.InputsFromRelated) == 0)
 }
 
 // Entry is one attribute's block as the API shows it. Orphaned marks an
@@ -655,7 +692,11 @@ type EnrichmentConnection struct {
 // EnrichmentConnectionConfig says which routine to run and how its inputs
 // and results line up with what a waterfall works with.
 type EnrichmentConnectionConfig struct {
-	RoutineId string `json:"routine_id"`
+	// EnrichmentType is the type the routine's result fills, as OutputMapping
+	// maps it: a platform type or one of the org's own. Empty on a
+	// connection saved before it was stored.
+	EnrichmentType string `json:"enrichment_type,omitempty"`
+	RoutineId      string `json:"routine_id"`
 	// InputMapping names the routine's input for an input key:
 	// {"company_domain": "domain"}. The step needs every key it lists.
 	InputMapping map[string]string `json:"input_mapping"`
