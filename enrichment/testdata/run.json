@@ -102,7 +102,24 @@
           "type": "x",
           "id": "x"
         }
-      }
+      },
+      "enrichment_connections": [
+        {
+          "id": "x",
+          "name": "x",
+          "connector_key": "x",
+          "config": {
+            "enrichment_type": "x",
+            "routine_id": "x",
+            "input_mapping": {
+              "k": "x"
+            },
+            "output_mapping": {
+              "k": "x"
+            }
+          }
+        }
+      ]
     }
   ],
   "origin": {

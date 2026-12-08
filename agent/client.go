@@ -15,6 +15,7 @@ type Client struct {
 	McpServers *McpServerService
 	Skills     *SkillService
 	Models     *ModelService
+	AgentFlows *AgentFlowService
 }
 
 // New builds a Client backed by the given *sdk.Client.
@@ -27,5 +28,6 @@ func New(c *sdk.Client) *Client {
 		McpServers: &McpServerService{c: c},
 		Skills:     &SkillService{c: c},
 		Models:     &ModelService{c: c},
+		AgentFlows: &AgentFlowService{c: c},
 	}
 }

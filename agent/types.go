@@ -67,3 +67,17 @@ type ListSkillsOptions struct {
 	Name       string `query:"name,omitempty"`
 	ModuleSlug string `query:"module_slug,omitempty"`
 }
+
+// ListAgentFlowsOptions filters agent flows.
+type ListAgentFlowsOptions struct {
+	ListOptions
+	Key        string `query:"key,omitempty"`
+	Name       string `query:"name,omitempty"`
+	ModuleSlug string `query:"module_slug,omitempty"`
+}
+
+// AvailableAgentFlowsOptions scopes the offered flows to the app the caller is
+// in ("" = no app).
+type AvailableAgentFlowsOptions struct {
+	AppSlug string `query:"app_slug,omitempty"`
+}

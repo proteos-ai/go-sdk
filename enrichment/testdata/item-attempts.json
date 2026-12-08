@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "id": "x",
+      "org_id": "x",
+      "enrichment_item_id": "x",
+      "attributes": [
+        "x"
+      ],
+      "enrichment_type": "x",
+      "kind": "x",
+      "provider": "x",
+      "source": "x",
+      "enrichment_connection_id": "x",
+      "step_index": 1,
+      "outcome": "x",
+      "is_billable": true,
+      "provider_ref": "x",
+      "latency_ms": 1,
+      "error_code": "x",
+      "result": {
+        "value": "v",
+        "confidence": "x",
+        "grounding": {
+          "k": {
+            "confidence": "x",
+            "citations": [
+              {
+                "url": "x",
+                "title": "x"
+              }
+            ]
+          }
+        }
+      },
+      "created_at": "2026-11-28T12:00:00Z",
+      "completed_at": "2026-11-28T12:00:00Z",
+      "waterfall_id": "x",
+      "is_validation": true
+    }
+  ],
+  "step_results": [
+    {
+      "waterfall_id": "x",
+      "step_index": 1,
+      "is_validation": true,
+      "checked_step_index": 1,
+      "outcome": "x",
+      "error_code": "x",
+      "enrichment_attempt_id": "x",
+      "is_reused": true,
+      "value": "v",
+      "verdict": "x",
+      "verifications": {
+        "k": {
+          "verdict": "x",
+          "probability": 1,
+          "why": "x",
+          "model_id": "x",
+          "value": "v",
+          "step_index": 1
+        }
+      }
+    }
+  ]
+}

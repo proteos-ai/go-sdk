@@ -102,6 +102,15 @@ func (s *RunService) ListRecordItems(ctx context.Context, entitySlug string, rec
 	return out.Data, err
 }
 
+// ListItemAttempts returns the steps one item tried in its current
+// execution, oldest first, each with the waterfall of its run it belongs to,
+// and how every step of its waterfalls ended.
+func (s *RunService) ListItemAttempts(ctx context.Context, itemId string) (ItemAttempts, error) {
+	var out ItemAttempts
+	err := s.c.Do(ctx, http.MethodGet, basePath+"/enrichment-items/"+url.PathEscape(itemId)+"/attempts", nil, &out)
+	return out, err
+}
+
 // Provenance returns where the values of one record came from: per
 // attribute, the enrichment that found the value the record holds now and
 // wrote it, or suggested it to a reviewer who accepted it. An attribute

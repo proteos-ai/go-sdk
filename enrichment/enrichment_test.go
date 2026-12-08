@@ -62,6 +62,7 @@ func TestTypesHoldEveryMemberTheServiceSends(t *testing.T) {
 		"run":                   &enrichment.Run{},
 		"runs":                  &enrichment.RunList{},
 		"items":                 &struct{ Data []enrichment.Item }{},
+		"item-attempts":         &enrichment.ItemAttempts{},
 		"mapping":               &enrichment.Mapping{},
 		"entry":                 &enrichment.Entry{},
 		"waterfall":             &enrichment.Waterfall{},
@@ -124,13 +125,32 @@ func TestRuns_UseTheRunsPaths(t *testing.T) {
 	require.NoError(t, err)
 	_, err = client.Runs.Cancel(t.Context(), "run-1")
 	require.NoError(t, err)
+	_, err = client.Runs.ListItemAttempts(t.Context(), "item-1")
+	require.NoError(t, err)
 
 	require.Equal(t, []call{
 		{Method: http.MethodGet, Path: "/enrichment/v1/enrichment-runs/run/1/items"},
 		{Method: http.MethodPost, Path: "/enrichment/v1/enrichment-runs", Body: `{"entity_slug":"contact","record_ids":["ada"],"wait_seconds":20}`},
 		{Method: http.MethodGet, Path: "/enrichment/v1/enrichment-runs/run-1"},
 		{Method: http.MethodPost, Path: "/enrichment/v1/enrichment-runs/run-1/cancel"},
+		{Method: http.MethodGet, Path: "/enrichment/v1/enrichment-items/item-1/attempts"},
 	}, *calls)
+}
+
+func TestRuns_ListItemAttemptsReturnsTheAttemptsAndHowTheStepsEnded(t *testing.T) {
+	client, _ := newClient(t, http.StatusOK, string(fixture(t, "item-attempts")))
+
+	attempts, err := client.Runs.ListItemAttempts(t.Context(), "item-1")
+	require.NoError(t, err)
+
+	require.Len(t, attempts.Data, 1)
+	require.Equal(t, "x", attempts.Data[0].WaterfallId)
+	require.Len(t, attempts.StepResults, 1)
+	step := attempts.StepResults[0]
+	require.True(t, step.IsValidation)
+	require.Equal(t, 1, *step.CheckedStepIndex)
+	require.True(t, step.IsReused)
+	require.Equal(t, "x", step.Verifications["k"].Verdict)
 }
 
 func TestRuns_ListSendsItsFiltersAndPagingAsTheQuery(t *testing.T) {

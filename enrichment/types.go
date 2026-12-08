@@ -378,6 +378,96 @@ type Item struct {
 	UpdatedAt       time.Time                  `json:"updated_at"`
 }
 
+// ItemAttempts is what an item did in its current execution.
+type ItemAttempts struct {
+	// Data are its attempts, oldest first.
+	Data []ItemAttempt `json:"data"`
+	// StepResults is how every step of its waterfalls that have ended went,
+	// in the order the item went through them. Absent for an item from
+	// before they were kept.
+	StepResults []StepResult `json:"step_results,omitempty"`
+}
+
+// StepResult is one step of a waterfall as it ended for an item. An attempt
+// is a call; a step can also take the answer of a call another waterfall of
+// the item made, and a check can turn its hit down.
+type StepResult struct {
+	// WaterfallId is the waterfall of the run the step was gone through
+	// for: for a step of a check, the waterfall whose hit it checked.
+	WaterfallId string `json:"waterfall_id"`
+	// StepIndex is the step's place, counted from 0, in that waterfall, or
+	// for a step of a check in its validation waterfall.
+	StepIndex int `json:"step_index"`
+	// IsValidation marks a step of the validation waterfall.
+	// CheckedStepIndex is then the step whose hit it checked.
+	IsValidation     bool `json:"is_validation,omitempty"`
+	CheckedStepIndex *int `json:"checked_step_index,omitempty"`
+	// Outcome is how the step ended for this waterfall.
+	Outcome   Outcome `json:"outcome"`
+	ErrorCode string  `json:"error_code,omitempty"`
+	// EnrichmentAttemptId is the call the step's answer came from: its own,
+	// or with IsReused the one another waterfall of the item made.
+	EnrichmentAttemptId string `json:"enrichment_attempt_id,omitempty"`
+	IsReused            bool   `json:"is_reused,omitempty"`
+	// Value is what a hit found, as this waterfall took it: the call's
+	// answer read through the step's output mapping, which an attempt's
+	// Result, the answer as the provider gave it, is not. For a step of a
+	// check, the check's answer. Absent for a step that did not hit.
+	Value any `json:"value,omitempty"`
+	// Verdict is what the waterfall's check said about a hit: accepted,
+	// rejected or unverified. Empty for a hit that was not checked.
+	Verdict string `json:"verdict,omitempty"`
+	// Verifications is what a model judge said about each part of a hit,
+	// by output path, each with the value it judged.
+	Verifications map[string]Verification `json:"verifications,omitempty"`
+}
+
+// ItemAttempt is one step an item tried: a provider call, or a step skipped
+// before any call, with the waterfall of its run it belongs to.
+type ItemAttempt struct {
+	Id               string `json:"id"`
+	OrgId            string `json:"org_id"`
+	EnrichmentItemId string `json:"enrichment_item_id"`
+	// Attributes are the item attributes the call was made for.
+	Attributes     []string `json:"attributes"`
+	EnrichmentType string   `json:"enrichment_type,omitempty"`
+	Kind           string   `json:"kind"`
+	Provider       string   `json:"provider"`
+	// Source is whose credential the step ran on: platform or connection.
+	Source                 string  `json:"source"`
+	EnrichmentConnectionId string  `json:"enrichment_connection_id,omitempty"`
+	StepIndex              int     `json:"step_index"`
+	Outcome                Outcome `json:"outcome"`
+	IsBillable             bool    `json:"is_billable"`
+	ProviderRef            string  `json:"provider_ref,omitempty"`
+	LatencyMs              int64   `json:"latency_ms"`
+	ErrorCode              string  `json:"error_code,omitempty"`
+	// Result is what a hit found. nil for every other outcome.
+	Result      *AttemptResult `json:"result,omitempty"`
+	CreatedAt   time.Time      `json:"created_at"`
+	CompletedAt *time.Time     `json:"completed_at,omitempty"`
+	// WaterfallId is the waterfall, as the run's resolved attributes hold
+	// it, the attempt was made in. Empty when they hold no step for it.
+	WaterfallId string `json:"waterfall_id,omitempty"`
+	// IsValidation marks a call that checked a hit of that waterfall: a
+	// step of its validation waterfall, which StepIndex then counts in.
+	IsValidation bool `json:"is_validation,omitempty"`
+}
+
+// AttemptResult is what a provider call that hit found, as the provider
+// answered.
+type AttemptResult struct {
+	Value      any                      `json:"value"`
+	Confidence Confidence               `json:"confidence,omitempty"`
+	Grounding  map[string]PathGrounding `json:"grounding,omitempty"`
+}
+
+// PathGrounding is the provider's backing for one path of a value.
+type PathGrounding struct {
+	Confidence Confidence `json:"confidence,omitempty"`
+	Citations  []Citation `json:"citations,omitempty"`
+}
+
 // Block is what one attribute does in enrichment: a target (a value to
 // fill), an input (a value providers are called with), or both. On a
 // relation it names the inputs the related record lends.
@@ -648,6 +738,9 @@ type Provider struct {
 	// a provider lists no offerings: what it supplies is up to the routine
 	// each enrichment connection names.
 	ConnectorKey string `json:"connector_key,omitempty"`
+	// RoutineLabel is what the vendor of such a provider calls a routine,
+	// such as "Function".
+	RoutineLabel string `json:"routine_label,omitempty"`
 }
 
 // ProviderOffering is one enrichment type a provider supplies.
