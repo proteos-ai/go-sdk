@@ -49,9 +49,12 @@ type CreateEntityRequest struct {
 	// and what keeps a manifest that omits it free of deploy drift.
 	ContactBinding *metamodel.ContactBinding `json:"contact_binding,omitempty"`
 	ModuleSlug     string                    `json:"module_slug"`
-	Description    string                    `json:"description"`
-	TitleTemplate  string                    `json:"title_template"`
-	Attributes     []metamodel.Attribute     `json:"attributes"`
+	// ManagedBy stamps the entity org | platform; empty keeps the stored
+	// value. Only a platform admin may set or clear platform.
+	ManagedBy     common.ManagedBy      `json:"managed_by,omitempty"`
+	Description   string                `json:"description"`
+	TitleTemplate string                `json:"title_template"`
+	Attributes    []metamodel.Attribute `json:"attributes"`
 	// UniqueConstraints are the composite (2+ attribute) unique constraints;
 	// one-attribute ones are is_unique on the attribute. Full-replacement on
 	// upsert: omitted means none.
@@ -91,6 +94,9 @@ type DeployModuleRequest struct {
 	Version     string `json:"version"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
+	// ManagedBy stamps the module org | platform; empty keeps the stored
+	// value. Only a platform admin may set or clear platform.
+	ManagedBy common.ManagedBy `json:"managed_by,omitempty"`
 }
 
 // ----------------------------------------------------------------------
