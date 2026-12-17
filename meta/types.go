@@ -97,6 +97,10 @@ type DeployModuleRequest struct {
 	// ManagedBy stamps the module org | platform; empty keeps the stored
 	// value. Only a platform admin may set or clear platform.
 	ManagedBy common.ManagedBy `json:"managed_by,omitempty"`
+	// Listing and Release name the registry release being installed; both
+	// empty for a deploy from a local folder, which clears them.
+	Listing string `json:"listing"`
+	Release string `json:"release"`
 }
 
 // ----------------------------------------------------------------------
@@ -180,8 +184,12 @@ type CreateListRequest struct {
 	// SuggestionsSourceTypes: nil leaves an existing list's types alone on
 	// an upsert; a pointer to an empty list clears them.
 	SuggestionsSourceTypes *[]datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
-	Sorting                []metamodel.SortConfig             `json:"sorting"`
-	Filters                []common.FilterGroup               `json:"filters"`
+	// Layout and Board: empty / nil leaves an existing list's value alone on
+	// an upsert.
+	Layout  metamodel.ListLayout   `json:"layout,omitempty"`
+	Board   *metamodel.ListBoard   `json:"board,omitempty"`
+	Sorting []metamodel.SortConfig `json:"sorting"`
+	Filters []common.FilterGroup   `json:"filters"`
 }
 
 type UpdateListRequest struct {
@@ -192,8 +200,11 @@ type UpdateListRequest struct {
 	SuggestionsMode *metamodel.SuggestionsMode `json:"suggestions_mode,omitempty"`
 	// SuggestionsSourceTypes: nil leaves them alone, a pointer to [] clears them.
 	SuggestionsSourceTypes *[]datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
-	Sorting                *[]metamodel.SortConfig            `json:"sorting,omitempty"`
-	Filters                *[]common.FilterGroup              `json:"filters,omitempty"`
+	Layout                 *metamodel.ListLayout              `json:"layout,omitempty"`
+	// Board: nil leaves it alone. It is kept while the layout is table.
+	Board   *metamodel.ListBoard    `json:"board,omitempty"`
+	Sorting *[]metamodel.SortConfig `json:"sorting,omitempty"`
+	Filters *[]common.FilterGroup   `json:"filters,omitempty"`
 }
 
 // ----------------------------------------------------------------------
