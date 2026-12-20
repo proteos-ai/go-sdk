@@ -174,3 +174,10 @@ type ListRecordDraftsOptions struct {
 	Intent     string `query:"intent,omitempty"`
 	RecordId   string `query:"record_id,omitempty"`
 }
+
+// Tenant says whether an org has its data schema. The schema follows the
+// creation of the org by an event, so a new org is without one for a moment.
+type Tenant struct {
+	OrgID         string `json:"org_id"`
+	IsProvisioned bool   `json:"is_provisioned"`
+}

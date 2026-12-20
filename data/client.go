@@ -11,6 +11,7 @@ type Client struct {
 	Records      *RecordService
 	Queries      *QueryService
 	RecordDrafts *RecordDraftService
+	Tenant       *TenantService
 }
 
 // New builds a Client backed by the given *sdk.Client.
@@ -19,5 +20,6 @@ func New(c *sdk.Client) *Client {
 		Records:      &RecordService{c: c},
 		Queries:      &QueryService{c: c},
 		RecordDrafts: &RecordDraftService{c: c},
+		Tenant:       &TenantService{c: c},
 	}
 }

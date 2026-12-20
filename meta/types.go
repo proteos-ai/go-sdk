@@ -101,6 +101,13 @@ type DeployModuleRequest struct {
 	// empty for a deploy from a local folder, which clears them.
 	Listing string `json:"listing"`
 	Release string `json:"release"`
+	// The Source fields say which Git commit the folder is deployed from
+	// (see metamodel.ValidateModuleSource); all empty for a folder that is
+	// not in Git, which clears them.
+	SourceRemote  string `json:"source_remote"`
+	SourceCommit  string `json:"source_commit"`
+	SourcePath    string `json:"source_path"`
+	SourceIsDirty bool   `json:"source_is_dirty"`
 }
 
 // ----------------------------------------------------------------------

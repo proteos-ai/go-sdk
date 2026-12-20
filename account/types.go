@@ -199,17 +199,37 @@ type ListTeamMembersOptions struct {
 	UserID   string `query:"user_id,omitempty"`
 }
 
+// OrganizationKind says what an organization is for. A production org is a
+// customer's org; a staging org and a sandbox org belong to one production
+// org, their parent, and are places to deploy to before production.
+type OrganizationKind string
+
+const (
+	OrganizationKindProduction OrganizationKind = "production"
+	OrganizationKindStaging    OrganizationKind = "staging"
+	OrganizationKindSandbox    OrganizationKind = "sandbox"
+)
+
 // Organization is a tenant in the platform.
 type Organization struct {
 	AuditFields
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	ID          string           `json:"id"`
+	Name        string           `json:"name"`
+	Description string           `json:"description"`
+	Kind        OrganizationKind `json:"kind"`
+	// ParentOrgID is the production org a staging or sandbox org belongs to;
+	// empty for a production org.
+	ParentOrgID string `json:"parent_org_id,omitempty"`
 }
 
 type CreateOrganizationRequest struct {
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
+	// Kind defaults to production, which takes a platform admin. An org
+	// admin creates a staging or sandbox org under their own org.
+	Kind OrganizationKind `json:"kind,omitempty"`
+	// ParentOrgID is required for a staging or sandbox org.
+	ParentOrgID string `json:"parent_org_id,omitempty"`
 }
 
 type UpdateOrganizationRequest struct {
@@ -222,6 +242,8 @@ type ListOrganizationsOptions struct {
 	ID          string `query:"id,omitempty"`
 	Name        string `query:"name,omitempty"`
 	Description string `query:"description,omitempty"`
+	Kind        string `query:"kind,omitempty"`
+	ParentOrgID string `query:"parent_org_id,omitempty"`
 }
 
 // RoleEntityPermission is a permission granted to a role for a specific entity.
