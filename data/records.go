@@ -3,11 +3,13 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"net/http"
 
 	datamodel "go.proteos.ai/model/data"
 	sdk "go.proteos.ai/sdk"
+	"go.proteos.ai/sdk/internal/httpx"
 )
 
 const (
@@ -22,11 +24,13 @@ type RecordServiceAPI interface {
 	Get(ctx context.Context, entitySlug, id string) (datamodel.Record, error)
 	Create(ctx context.Context, entitySlug string, data datamodel.Record) (datamodel.Record, error)
 	Update(ctx context.Context, entitySlug, id string, data datamodel.Record) (datamodel.Record, error)
+	UpdateIfUnchanged(ctx context.Context, entitySlug string, read, data datamodel.Record) (datamodel.Record, error)
 	Delete(ctx context.Context, entitySlug, id string) error
 	BatchUpsert(ctx context.Context, entitySlug string, txns []BatchUpsertTransaction) (BatchUpsertRecordsResponse, error)
 	ListDuplicatesPage(ctx context.Context, entitySlug string, opts *ListRecordDuplicatesOptions) (sdk.ListResult[RecordDuplicate], error)
 	DismissDuplicate(ctx context.Context, entitySlug, id string) (RecordDuplicate, error)
 	PublishContactObservations(ctx context.Context, entitySlug string, opts *PublishContactObservationsOptions) (PublishContactObservationsResponse, error)
+	Claim(ctx context.Context, entitySlug string, req ClaimRecordsRequest) ([]datamodel.Record, error)
 }
 
 // RecordService manages records (per-entity rows) via the data-service.
@@ -100,6 +104,25 @@ func (s *RecordService) Update(ctx context.Context, entitySlug, id string, data 
 	return out, err
 }
 
+// UpdateIfUnchanged patches the record `read` only while it is still the
+// version the caller read: nobody has written it since. A record that changed
+// in between is left alone and the call fails with HTTP 412
+// (sdk.IsPreconditionFailed); read it again and decide again.
+//
+// `read` is the record as it came from Get, List, a hook envelope or an event.
+// Its id says which record, and its updated_at names the version, sent as the
+// If-Match ETag.
+func (s *RecordService) UpdateIfUnchanged(ctx context.Context, entitySlug string, read, data datamodel.Record) (datamodel.Record, error) {
+	id, _ := read["id"].(string)
+	etag, ok := datamodel.RecordETag(read)
+	if id == "" || !ok {
+		return nil, fmt.Errorf("data: UpdateIfUnchanged needs the record as it was read, with its id and updated_at")
+	}
+	var out datamodel.Record
+	err := s.c.Do(ctx, http.MethodPatch, recordsBasePath+"/"+entitySlug+"/"+id, data, &out, httpx.WithRequestHeader("If-Match", etag))
+	return out, err
+}
+
 // Delete removes a record.
 func (s *RecordService) Delete(ctx context.Context, entitySlug, id string) error {
 	return s.c.Do(ctx, http.MethodDelete, recordsBasePath+"/"+entitySlug+"/"+id, nil, nil)
@@ -136,4 +159,21 @@ func (s *RecordService) PublishContactObservations(ctx context.Context, entitySl
 	var out PublishContactObservationsResponse
 	err := s.c.DoWithQuery(ctx, http.MethodPost, recordsBasePath+"/"+entitySlug+"/contact-observations", opts, nil, &out)
 	return out, err
+}
+
+// Claim takes records whose time has come, so that no other caller takes them
+// too: up to req.Limit records whose req.Due attribute is not later than now
+// and whose req.Lease attribute is empty or not later than now. Each gets its
+// lease set to now plus req.LeaseSeconds and comes back as stored, earliest
+// due first. The result is empty when nothing is due and free.
+//
+// The claim runs no hook and publishes no event. A worker that finishes a
+// record moves or clears its due time, with UpdateIfUnchanged on the record
+// as returned here: if the lease ran out and another worker took the record,
+// that write fails with IsPreconditionFailed instead of overwriting its work.
+// A worker that dies needs no cleanup; its lease runs out.
+func (s *RecordService) Claim(ctx context.Context, entitySlug string, req ClaimRecordsRequest) ([]datamodel.Record, error) {
+	var out ClaimRecordsResponse
+	err := s.c.Do(ctx, http.MethodPost, recordsBasePath+"/"+entitySlug+"/claim", req, &out)
+	return out.Data, err
 }

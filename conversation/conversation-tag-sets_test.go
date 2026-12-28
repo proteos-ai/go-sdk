@@ -54,13 +54,14 @@ func TestConversationTagSetService_Paths(t *testing.T) {
 		DefinitionKeys:     []string{"churn-risk"},
 		Channels:           []conversationmodel.Channel{"email"},
 		Directions:         []conversationmodel.MessageDirection{"inbound"},
+		IncludeAutomated:   true,
 		EvaluateOn:         []conversationmodel.ConversationTagTrigger{conversationmodel.ConversationTagTriggerRealtime, conversationmodel.ConversationTagTriggerCompletion},
 		QuietWindowSeconds: &quietWindow,
 	})
 	require.NoError(t, err)
 	require.Equal(t, http.MethodPost, method)
 	require.Equal(t, "/conversations/v1/conversation-tag-sets", path)
-	require.JSONEq(t, `{"key":"support-signals","name":"Support signals","definition_keys":["churn-risk"],"channels":["email"],"connection_ids":null,"type_keys":null,"directions":["inbound"],"evaluate_on":["realtime","completion"],"quiet_window_seconds":30,"module_slug":""}`, body)
+	require.JSONEq(t, `{"key":"support-signals","name":"Support signals","definition_keys":["churn-risk"],"channels":["email"],"connection_ids":null,"team_slugs":null,"type_keys":null,"directions":["inbound"],"include_automated":true,"evaluate_on":["realtime","completion"],"quiet_window_seconds":30,"module_slug":""}`, body)
 
 	isEnabled, maxWait := false, 300
 	_, err = s.ConversationTagSets.Update(ctx, "support-signals", conversationapi.UpdateConversationTagSetRequest{IsEnabled: &isEnabled, MaxWaitSeconds: &maxWait})

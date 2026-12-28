@@ -80,3 +80,67 @@ type ListMessageTemplatesOptions struct {
 	ModuleSlug string `query:"module_slug,omitempty"`
 	IsArchived bool   `query:"is_archived,omitempty"`
 }
+
+type ListMessagesOptions struct {
+	ListOptions
+	Direction string `query:"direction,omitempty"`
+	Status    string `query:"status,omitempty"`
+}
+
+type ListChannelActionsOptions struct {
+	ListOptions
+	Channel      string `query:"channel,omitempty"`
+	ConnectionId string `query:"connection_id,omitempty"`
+	ActionType   string `query:"action_type,omitempty"`
+	Direction    string `query:"direction,omitempty"`
+	Status       string `query:"status,omitempty"`
+	ContactId    string `query:"contact_id,omitempty"`
+}
+
+// ListConversationsOptions — UpdatedAfter is an RFC3339 instant. Include
+// names extra projections to load, comma-separated.
+type ListConversationsOptions struct {
+	ListOptions
+	Channel              string `query:"channel,omitempty"`
+	Status               string `query:"status,omitempty"`
+	ConnectionId         string `query:"connection_id,omitempty"`
+	RoomId               string `query:"room_id,omitempty"`
+	ParentConversationId string `query:"parent_conversation_id,omitempty"`
+	TypeKey              string `query:"type_key,omitempty"`
+	CalendarEventIcalUid string `query:"calendar_event_ical_uid,omitempty"`
+	BriefId              string `query:"brief_id,omitempty"`
+	UpdatedAfter         string `query:"updated_after,omitempty"`
+	OutcomeKey           string `query:"outcome_key,omitempty"`
+	ContactId            string `query:"contact_id,omitempty"`
+	SenderAddressId      string `query:"sender_address_id,omitempty"`
+	Include              string `query:"include,omitempty"`
+	TagKey               string `query:"tag_key,omitempty"`
+	TagValue             string `query:"tag_value,omitempty"`
+	ConversationScope    string `query:"conversation_scope,omitempty"`
+}
+
+// ListConnectionsOptions — Permission ("read" or "write") keeps only the
+// connections the caller holds that permission on.
+type ListConnectionsOptions struct {
+	ListOptions
+	ConnectorKey string `query:"connector_key,omitempty"`
+	Channel      string `query:"channel,omitempty"`
+	Scope        string `query:"scope,omitempty"`
+	OwnerId      string `query:"owner_id,omitempty"`
+	Status       string `query:"status,omitempty"`
+	Permission   string `query:"permission,omitempty"`
+}
+
+type SearchContactsOptions struct {
+	ListOptions
+	Q              string `query:"q,omitempty"`
+	Status         string `query:"status,omitempty"`
+	GroupKey       string `query:"group_key,omitempty"`
+	PlatformUserId string `query:"platform_user_id,omitempty"`
+}
+
+type ResolveToneProfileOptions struct {
+	OwnedById string `query:"owned_by_id"`
+	Channel   string `query:"channel,omitempty"`
+	ContactId string `query:"contact_id,omitempty"`
+}

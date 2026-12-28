@@ -268,14 +268,21 @@ type CreatePageRequest struct {
 	// metamodel.Page.
 	Kind      metamodel.PageActionKind `json:"kind,omitempty"`
 	Reference string                   `json:"reference,omitempty"`
-	Actions   []metamodel.PageAction   `json:"actions"`
-	Layout    metamodel.PageLayout     `json:"layout"`
+	// Description / SocialImageUrl: what a public page says in its document
+	// head. Public pages only.
+	Description    string                 `json:"description,omitempty"`
+	SocialImageUrl string                 `json:"social_image_url,omitempty"`
+	Actions        []metamodel.PageAction `json:"actions"`
+	Layout         metamodel.PageLayout   `json:"layout"`
 }
 
 type UpdatePageRequest struct {
-	Name    *string                 `json:"name,omitempty"`
-	Actions *[]metamodel.PageAction `json:"actions,omitempty"`
-	Layout  *metamodel.PageLayout   `json:"layout,omitempty"`
+	Name *string `json:"name,omitempty"`
+	// Description / SocialImageUrl: an empty string clears the field.
+	Description    *string                 `json:"description,omitempty"`
+	SocialImageUrl *string                 `json:"social_image_url,omitempty"`
+	Actions        *[]metamodel.PageAction `json:"actions,omitempty"`
+	Layout         *metamodel.PageLayout   `json:"layout,omitempty"`
 }
 
 // ----------------------------------------------------------------------
@@ -472,6 +479,7 @@ type CreateAppConfigurationRequest struct {
 	MenuSlug           string                                  `json:"menu_slug,omitempty"`
 	DefaultAgentKey    string                                  `json:"default_agent_key,omitempty"`
 	AgentKeys          []string                                `json:"agent_keys,omitempty"`
+	AgentExtensionKeys []string                                `json:"agent_extension_keys,omitempty"`
 	RecordPages        map[string]metamodel.RecordPageBinding  `json:"record_pages,omitempty"`
 	ActionPages        map[string]metamodel.TriggerPageBinding `json:"action_pages,omitempty"`
 	WorkflowPages      map[string]metamodel.TriggerPageBinding `json:"workflow_pages,omitempty"`
@@ -487,6 +495,7 @@ type UpdateAppConfigurationRequest struct {
 	MenuSlug           *string                                  `json:"menu_slug,omitempty"`
 	DefaultAgentKey    *string                                  `json:"default_agent_key,omitempty"`
 	AgentKeys          *[]string                                `json:"agent_keys,omitempty"`
+	AgentExtensionKeys *[]string                                `json:"agent_extension_keys,omitempty"`
 	RecordPages        *map[string]metamodel.RecordPageBinding  `json:"record_pages,omitempty"`
 	ActionPages        *map[string]metamodel.TriggerPageBinding `json:"action_pages,omitempty"`
 	WorkflowPages      *map[string]metamodel.TriggerPageBinding `json:"workflow_pages,omitempty"`

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 // TokenProvider returns a fresh bearer token. Called before each request.
@@ -32,7 +31,7 @@ type config struct {
 	baseURL       string
 	token         string
 	tokenProvider TokenProvider
-	httpClient    *http.Client
+	httpClient    Doer
 	timeout       time.Duration
 	headers       http.Header
 	logger        zerolog.Logger
@@ -40,12 +39,7 @@ type config struct {
 
 func defaultConfig() *config {
 	return &config{
-		// Default transport is OTel-instrumented: every SDK request becomes a
-		// client span and carries W3C traceparent so the callee continues the
-		// trace. Callers who pass WithHTTPClient opt out (wrap it themselves to
-		// keep spans). Requests are built with NewRequestWithContext, so spans
-		// parent under the caller's active span.
-		httpClient: &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)},
+		httpClient: defaultDoer(),
 		timeout:    DefaultTimeout,
 		headers:    http.Header{},
 		logger:     zerolog.Nop(),
@@ -93,12 +87,19 @@ func ensureBearerPrefix(t string) string {
 	return prefix + t
 }
 
-// WithHTTPClient overrides the *http.Client used for all requests. Useful
-// for embedded use with custom transports, mTLS, hooks, etc.
-func WithHTTPClient(h *http.Client) Option {
+// Doer sends one HTTP request and returns its response. *http.Client
+// satisfies it. A caller that cannot open sockets, such as a wasm function,
+// supplies one that hands the request to its host.
+type Doer interface {
+	Do(*http.Request) (*http.Response, error)
+}
+
+// WithDoer overrides how every request is sent. Use WithHTTPClient to pass an
+// *http.Client; use WithDoer where there is no HTTP client to pass.
+func WithDoer(d Doer) Option {
 	return func(c *config) {
-		if h != nil {
-			c.httpClient = h
+		if d != nil {
+			c.httpClient = d
 		}
 	}
 }

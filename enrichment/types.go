@@ -940,21 +940,27 @@ type ResearchDefinition struct {
 
 // ResearchSource says where a research finds its rows, when that is not the
 // platform's web search: in the database of a vendor the org connected with
-// its own account. Such a search runs on the org's own key and spends the
-// org's own quota at the vendor.
+// its own account, or by an agent of agent-service. It names one of the two.
+// A search on a connection runs on the org's own key and spends the org's own
+// quota at the vendor. An agent works in a session of its own, as the person
+// the run belongs to.
 type ResearchSource struct {
 	// ConnectionId is the org's connection at connector-service.
 	ConnectionId string `json:"connection_id"`
 	// ConnectorKey names the connection's connector, such as "clay". The
 	// service sets it.
 	ConnectorKey string `json:"connector_key,omitempty"`
+	// AgentKey is the agent at agent-service that finds the rows.
+	AgentKey string `json:"agent_key,omitempty"`
 }
 
 // CreateResearchDefinitionRequest is the body of ResearchService.CreateDefinition.
 type CreateResearchDefinitionRequest struct {
 	Name string `json:"name"`
-	// Source names one of the org's own connections to search instead of
-	// the web. Criteria.Query is then written in the vendor's query language.
+	// Source names one of the org's own connections to search, or an agent
+	// that does the research, instead of the platform's web search. On a
+	// connection Criteria.Query is written in the vendor's query language;
+	// for an agent it is plain words.
 	Source        *ResearchSource       `json:"source,omitempty"`
 	Criteria      ResearchCriteria      `json:"criteria"`
 	EntityMapping ResearchEntityMapping `json:"entity_mapping"`
@@ -965,8 +971,8 @@ type CreateResearchDefinitionRequest struct {
 
 // PatchResearchDefinitionRequest changes the members it names; Criteria and
 // EntityMapping are replaced whole. An empty Triggers list takes the
-// schedule away. A Source with an empty ConnectionId goes back to the web
-// search.
+// schedule away. A Source that names neither a connection nor an agent goes
+// back to the web search.
 type PatchResearchDefinitionRequest struct {
 	Name          *string                `json:"name,omitempty"`
 	Source        *ResearchSource        `json:"source,omitempty"`
@@ -999,7 +1005,8 @@ type ResearchRun struct {
 	ResearchDefinitionId string                `json:"research_definition_id"`
 	Trigger              string                `json:"trigger"`
 	Definition           ResearchRunDefinition `json:"definition"`
-	// ProviderRef is the discovery provider's id of the search.
+	// ProviderRef is the discovery provider's id of the search, or the
+	// session of the agent that does the research.
 	ProviderRef    string    `json:"provider_ref,omitempty"`
 	Status         RunStatus `json:"status"`
 	RecordDraftIds []string  `json:"record_draft_ids"`

@@ -417,6 +417,17 @@ func TestSignals_UseTheSignalPaths(t *testing.T) {
 	}, *calls)
 }
 
+func TestAnAgentIsNamedAsAResearchSource(t *testing.T) {
+	client, calls := newClient(t, http.StatusOK, string(fixture(t, "research-definition")))
+
+	definition, err := client.Research.PatchDefinition(t.Context(), "d-1", enrichment.PatchResearchDefinitionRequest{
+		Source: &enrichment.ResearchSource{AgentKey: "lead-scout"}})
+	require.NoError(t, err)
+	require.Equal(t, "x", definition.Source.AgentKey)
+	require.Equal(t, []call{{Method: http.MethodPatch, Path: "/enrichment/v1/research-definitions/d-1",
+		Body: `{"source":{"connection_id":"","agent_key":"lead-scout"}}`}}, *calls)
+}
+
 func TestAConnectionIsNamedAsAResearchSourceAndAsAMonitorsConfig(t *testing.T) {
 	client, calls := newClient(t, http.StatusOK, string(fixture(t, "research-definition")))
 

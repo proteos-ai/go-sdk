@@ -14,7 +14,8 @@
       "definition": {
         "source": {
           "connection_id": "x",
-          "connector_key": "x"
+          "connector_key": "x",
+          "agent_key": "x"
         },
         "criteria": {
           "query": "x",

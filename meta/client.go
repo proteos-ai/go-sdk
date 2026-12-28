@@ -25,6 +25,8 @@ type Client struct {
 	AppConfigurations           *AppConfigurationService
 	Apps                        *AppService
 	DesignReferences            *DesignReferenceService
+	// Sites are what an org's custom domains serve.
+	Sites *SiteService
 }
 
 // New builds a Client backed by the given *sdk.Client.
@@ -45,5 +47,6 @@ func New(c *sdk.Client) *Client {
 		AppConfigurations:           &AppConfigurationService{c: c},
 		Apps:                        &AppService{c: c},
 		DesignReferences:            &DesignReferenceService{c: c},
+		Sites:                       &SiteService{c: c},
 	}
 }

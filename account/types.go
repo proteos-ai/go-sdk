@@ -47,6 +47,7 @@ type User struct {
 	FamilyName   string `json:"family_name"`
 	ExternalID   string `json:"external_id"`
 	DefaultOrgID string `json:"default_org_id"`
+	Locale       string `json:"locale"`
 }
 
 // CreateUserRequest is the body for POST /accounts/v1/users.
@@ -63,6 +64,7 @@ type UpdateUserRequest struct {
 	GivenName    *string `json:"given_name,omitempty"`
 	FamilyName   *string `json:"family_name,omitempty"`
 	DefaultOrgID *string `json:"default_org_id,omitempty"`
+	Locale       *string `json:"locale,omitempty"`
 }
 
 // ListUsersOptions filters and paginates GET /accounts/v1/users.
@@ -159,6 +161,15 @@ type TeamMember struct {
 	OrgID    string `json:"org_id"`
 	TeamSlug string `json:"team_slug"`
 	UserID   string `json:"user_id"`
+}
+
+// EffectiveTeamMembers is everyone who counts as a member of a team: its own
+// members plus those of every team nested below it.
+type EffectiveTeamMembers struct {
+	// TeamSlugs is the team itself, first, then every team nested below it.
+	TeamSlugs []string `json:"team_slugs"`
+	// UserIDs are the distinct direct members of any team in TeamSlugs.
+	UserIDs []string `json:"user_ids"`
 }
 
 type CreateTeamRequest struct {

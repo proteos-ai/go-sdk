@@ -19,6 +19,7 @@ type TeamServiceAPI interface {
 	Delete(ctx context.Context, slug string) error
 	GetMembers(slug string, opts *ListTeamMembersOptions) *sdk.PageIterator[TeamMember, ListTeamMembersOptions]
 	GetMembersPage(ctx context.Context, slug string, opts *ListTeamMembersOptions) (sdk.ListResult[TeamMember], error)
+	GetEffectiveMembers(ctx context.Context, slug string) (EffectiveTeamMembers, error)
 	AddMember(ctx context.Context, slug string, req AddTeamMemberRequest) (TeamMember, error)
 	RemoveMember(ctx context.Context, slug, userID string) error
 }
@@ -96,6 +97,15 @@ func (s *TeamService) GetMembers(slug string, opts *ListTeamMembersOptions) *sdk
 func (s *TeamService) GetMembersPage(ctx context.Context, slug string, opts *ListTeamMembersOptions) (sdk.ListResult[TeamMember], error) {
 	var out sdk.ListResult[TeamMember]
 	err := s.c.DoWithQuery(ctx, http.MethodGet, teamsBasePath+"/"+slug+"/members", opts, nil, &out)
+	return out, err
+}
+
+// GetEffectiveMembers returns everyone who counts as a member of the team: the
+// team and every team nested below it, and the distinct users in any of them.
+// Unpaginated.
+func (s *TeamService) GetEffectiveMembers(ctx context.Context, slug string) (EffectiveTeamMembers, error) {
+	var out EffectiveTeamMembers
+	err := s.c.Do(ctx, http.MethodGet, teamsBasePath+"/"+slug+"/effective-members", nil, &out)
 	return out, err
 }
 

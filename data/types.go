@@ -105,6 +105,12 @@ type RecordDuplicate = datamodel.RecordDuplicate
 type RecordDuplicateStatus = datamodel.RecordDuplicateStatus
 type PublishContactObservationsResponse = dataapi.PublishContactObservationsResponse
 
+// ClaimRecordsRequest is the body of POST /data/v1/records/{entitySlug}/claim.
+type ClaimRecordsRequest = dataapi.ClaimRecordsRequest
+
+// ClaimRecordsResponse holds the records a claim took, earliest due first.
+type ClaimRecordsResponse = dataapi.ClaimRecordsResponse
+
 // ListRecordDuplicatesOptions filters GET /data/v1/records/{entitySlug}/duplicates:
 // RecordId narrows to the pairs one record takes part in (either side);
 // Status defaults to open on the server.

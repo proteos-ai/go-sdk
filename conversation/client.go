@@ -16,6 +16,13 @@ type Client struct {
 	ContactGroups                    *ContactGroupService
 	ContactRecordLinks               *ContactRecordLinkService
 	MessageTemplates                 *MessageTemplateService
+	Messages                         *MessageService
+	ChannelActions                   *ChannelActionService
+	Conversations                    *ConversationService
+	Connections                      *ConnectionService
+	ToneProfiles                     *ToneProfileService
+	ConversationBriefs               *ConversationBriefService
+	Contacts                         *ContactService
 }
 
 // New builds a Client backed by the given *sdk.Client.
@@ -29,5 +36,12 @@ func New(c *sdk.Client) *Client {
 		ContactGroups:                    &ContactGroupService{c: c},
 		ContactRecordLinks:               &ContactRecordLinkService{c: c},
 		MessageTemplates:                 &MessageTemplateService{c: c},
+		Messages:                         &MessageService{c: c},
+		ChannelActions:                   &ChannelActionService{c: c},
+		Conversations:                    &ConversationService{c: c},
+		Connections:                      &ConnectionService{c: c},
+		ToneProfiles:                     &ToneProfileService{c: c},
+		ConversationBriefs:               &ConversationBriefService{c: c},
+		Contacts:                         &ContactService{c: c},
 	}
 }

@@ -245,3 +245,81 @@ func TestRecordService_List_DefaultPageSize(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, seen, fmt.Sprintf("page_size=%d", sdk.DefaultPageSize))
 }
+
+func TestRecordService_UpdateIfUnchanged_SendsTheVersionItRead(t *testing.T) {
+	// The record as a caller holds it after JSON decoding: updated_at is a
+	// string, here with an offset, and must reach the server as one instant.
+	read := datamodel.Record{"id": "t1", "status": "open", "updated_at": "2026-12-25T11:04:11.482913+01:00"}
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodPatch, r.Method)
+		require.Equal(t, "/data/v1/records/task/t1", r.URL.Path)
+		require.Equal(t, `W/"2026-12-25T10:04:11.482913Z"`, r.Header.Get("If-Match"))
+		body, _ := io.ReadAll(r.Body)
+		// Only the change travels in the body; the version is the header's.
+		require.JSONEq(t, `{"claimed_by":"ava"}`, string(body))
+		_, _ = w.Write([]byte(`{"id":"t1","claimed_by":"ava"}`))
+	})
+
+	got, err := d.Records.UpdateIfUnchanged(context.Background(), "task", read, datamodel.Record{"claimed_by": "ava"})
+
+	require.NoError(t, err)
+	require.Equal(t, "ava", got["claimed_by"])
+}
+
+func TestRecordService_UpdateIfUnchanged_ChangedRecordIsPreconditionFailed(t *testing.T) {
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusPreconditionFailed)
+		_, _ = w.Write([]byte(`{"code":"record_precondition_failed","message":"changed"}`))
+	})
+	read := datamodel.Record{"id": "t1", "updated_at": "2026-12-25T10:04:11.482913Z"}
+
+	_, err := d.Records.UpdateIfUnchanged(context.Background(), "task", read, datamodel.Record{"claimed_by": "ava"})
+
+	require.True(t, sdk.IsPreconditionFailed(err))
+	require.False(t, sdk.IsConflict(err))
+}
+
+// A record without its version must never degrade into an unconditional write.
+func TestRecordService_UpdateIfUnchanged_NeedsTheRecordAsRead(t *testing.T) {
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("request sent for a record without a version: %s %s", r.Method, r.URL.Path)
+	})
+	for name, read := range map[string]datamodel.Record{
+		"no updated_at": {"id": "t1"},
+		"no id":         {"updated_at": "2026-12-25T10:04:11.482913Z"},
+	} {
+		_, err := d.Records.UpdateIfUnchanged(context.Background(), "task", read, datamodel.Record{"claimed_by": "ava"})
+		require.Error(t, err, name)
+	}
+}
+
+func TestRecordService_Claim_PostsTheClaimAndReturnsTheRecords(t *testing.T) {
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodPost, r.Method)
+		require.Equal(t, "/data/v1/records/sequence-run/claim", r.URL.Path)
+		body, _ := io.ReadAll(r.Body)
+		require.JSONEq(t, `{"due":"next_step_at","lease":"lease_until","lease_seconds":60,"limit":2}`, string(body))
+		_, _ = w.Write([]byte(`{"data":[{"id":"r1","lease_until":"2026-12-26T14:01:00.000Z"},{"id":"r2"}]}`))
+	})
+
+	got, err := d.Records.Claim(context.Background(), "sequence-run",
+		data.ClaimRecordsRequest{Due: "next_step_at", Lease: "lease_until", LeaseSeconds: 60, Limit: 2})
+
+	require.NoError(t, err)
+	require.Len(t, got, 2)
+	require.Equal(t, "r1", got[0]["id"])
+	require.Equal(t, "2026-12-26T14:01:00.000Z", got[0]["lease_until"])
+}
+
+// Nothing due is an empty result, not an error: workers loop until it is empty.
+func TestRecordService_Claim_NothingDue(t *testing.T) {
+	_, d := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"data":[]}`))
+	})
+
+	got, err := d.Records.Claim(context.Background(), "sequence-run",
+		data.ClaimRecordsRequest{Due: "next_step_at", Lease: "lease_until", LeaseSeconds: 60})
+
+	require.NoError(t, err)
+	require.Empty(t, got)
+}

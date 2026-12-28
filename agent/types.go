@@ -81,3 +81,12 @@ type ListAgentFlowsOptions struct {
 type AvailableAgentFlowsOptions struct {
 	AppSlug string `query:"app_slug,omitempty"`
 }
+
+// ListAgentExtensionsOptions filters agent extensions.
+type ListAgentExtensionsOptions struct {
+	ListOptions
+	Key         string `query:"key,omitempty"`
+	Name        string `query:"name,omitempty"`
+	ModuleSlug  string `query:"module_slug,omitempty"`
+	AppliesWhen string `query:"applies_when,omitempty"`
+}

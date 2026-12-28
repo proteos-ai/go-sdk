@@ -19,8 +19,8 @@ type dataList[T any] struct {
 // nothing is written to a record.
 type EnrichService struct{ c *sdk.Client }
 
-// Enrich waits for the waterfalls to end. The service gives a request 30
-// seconds by default, which is also the SDK's default timeout, so the call
+// Enrich waits for the waterfalls to end. The service gives a request 60
+// seconds by default, more than the SDK's default timeout, so the call
 // gets the longer sdk.InvokeTimeout: the service's answer, not a client
 // timeout, is what comes back.
 func (s *EnrichService) Enrich(ctx context.Context, req EnrichRequest) (EnrichResponse, error) {

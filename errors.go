@@ -77,6 +77,13 @@ func IsBadRequest(err error) bool { return statusIs(err, http.StatusBadRequest) 
 // IsConflict reports whether err is or wraps a *sdk.Error with HTTP 409.
 func IsConflict(err error) bool { return statusIs(err, http.StatusConflict) }
 
+// IsPreconditionFailed reports whether err is or wraps a *sdk.Error with HTTP
+// 412: the request named a version (If-Match) the resource no longer has.
+// Read it again and decide again.
+func IsPreconditionFailed(err error) bool {
+	return statusIs(err, http.StatusPreconditionFailed)
+}
+
 func statusIs(err error, status int) bool {
 	var e *Error
 	return errors.As(err, &e) && e.HTTPStatus == status
