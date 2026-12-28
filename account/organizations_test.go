@@ -74,13 +74,64 @@ func TestOrganizationService_Update(t *testing.T) {
 	require.NotContains(t, string(body), `"description"`)
 }
 
+// A delete is accepted once the org is closed, and answers with how far the
+// teardown is.
 func TestOrganizationService_Delete(t *testing.T) {
 	_, a := newClient(t, func(w http.ResponseWriter, r *http.Request) {
 		require.Equal(t, http.MethodDelete, r.Method)
 		require.Equal(t, "/accounts/v1/organizations/org-1", r.URL.Path)
-		w.WriteHeader(http.StatusNoContent)
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"org_id":"org-1","stage":"purging","services":[{"name":"data-service","state":"pending"}],"started_at":"2026-12-28T10:00:00Z","closed_at":"2026-12-28T10:00:01Z"}`))
 	})
-	require.NoError(t, a.Organizations.Delete(context.Background(), "org-1"))
+	teardown, err := a.Organizations.Delete(context.Background(), "org-1", nil)
+	require.NoError(t, err)
+	require.Equal(t, account.OrganizationTeardownStagePurging, teardown.Stage)
+	require.NotNil(t, teardown.ClosedAt)
+	require.Equal(t, []account.OrganizationTeardownService{{Name: "data-service", State: account.OrganizationTeardownServicePending}}, teardown.Services)
+}
+
+// A production org waits before its data goes; skipping the wait is a query
+// parameter, and absent unless asked for.
+func TestOrganizationService_DeleteSkippingTheWait(t *testing.T) {
+	var queries []string
+	_, a := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodDelete, r.Method)
+		queries = append(queries, r.URL.RawQuery)
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"org_id":"org-1","stage":"waiting","services":[],"started_at":"2026-12-28T10:00:00Z","purge_at":"2027-01-11T10:00:00Z"}`))
+	})
+	teardown, err := a.Organizations.Delete(context.Background(), "org-1", &account.DeleteOrganizationOptions{})
+	require.NoError(t, err)
+	require.Equal(t, account.OrganizationTeardownStageWaiting, teardown.Stage)
+	require.NotNil(t, teardown.PurgeAt)
+	_, err = a.Organizations.Delete(context.Background(), "org-1", &account.DeleteOrganizationOptions{SkipWait: true})
+	require.NoError(t, err)
+	require.Equal(t, []string{"", "skip_wait=true"}, queries)
+}
+
+func TestOrganizationService_Reopen(t *testing.T) {
+	_, a := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodPost, r.Method)
+		require.Equal(t, "/accounts/v1/organizations/org-1/reopen", r.URL.Path)
+		_, _ = w.Write([]byte(`{"org_id":"org-1","stage":"reopened","services":[],"started_at":"2026-12-28T10:00:00Z"}`))
+	})
+	teardown, err := a.Organizations.Reopen(context.Background(), "org-1")
+	require.NoError(t, err)
+	require.Equal(t, account.OrganizationTeardownStageReopened, teardown.Stage)
+	require.Nil(t, teardown.PurgeAt)
+}
+
+func TestOrganizationService_GetTeardown(t *testing.T) {
+	_, a := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, http.MethodGet, r.Method)
+		require.Equal(t, "/accounts/v1/organizations/org-1/teardown", r.URL.Path)
+		_, _ = w.Write([]byte(`{"org_id":"org-1","stage":"purging","services":[{"name":"agent-service","state":"purging","last_error":"sandbox sb-1: 500"}],"started_at":"2026-12-28T10:00:00Z"}`))
+	})
+	teardown, err := a.Organizations.GetTeardown(context.Background(), "org-1")
+	require.NoError(t, err)
+	require.Equal(t, "org-1", teardown.OrgID)
+	require.Equal(t, "sandbox sb-1: 500", teardown.Services[0].LastError)
+	require.Nil(t, teardown.ClosedAt)
 }
 
 func TestOrganizationService_List_Iterates(t *testing.T) {

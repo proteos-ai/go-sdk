@@ -257,6 +257,74 @@ type ListOrganizationsOptions struct {
 	ParentOrgID string `query:"parent_org_id,omitempty"`
 }
 
+// OrganizationTeardownStage is how far the deletion of an organization is.
+type OrganizationTeardownStage string
+
+const (
+	// Closing: the org is being closed to its members and API keys.
+	OrganizationTeardownStageClosing OrganizationTeardownStage = "closing"
+	// Waiting: the org is closed and its data is untouched. A production org
+	// waits this way before its data goes, and can be reopened until then.
+	OrganizationTeardownStageWaiting OrganizationTeardownStage = "waiting"
+	// Reopening: the org's members are being given their access back.
+	OrganizationTeardownStageReopening OrganizationTeardownStage = "reopening"
+	// Reopened: the org is in use again, and nothing was deleted.
+	OrganizationTeardownStageReopened OrganizationTeardownStage = "reopened"
+	// Purging: the services are deleting the org's data.
+	OrganizationTeardownStagePurging OrganizationTeardownStage = "purging"
+	// Removing: the org's memberships and the org itself are being deleted.
+	OrganizationTeardownStageRemoving OrganizationTeardownStage = "removing"
+	// Done: the org is gone.
+	OrganizationTeardownStageDone OrganizationTeardownStage = "done"
+)
+
+// OrganizationTeardownServiceState is where one service's deletion of the
+// org's data stands.
+type OrganizationTeardownServiceState string
+
+const (
+	OrganizationTeardownServicePending OrganizationTeardownServiceState = "pending"
+	OrganizationTeardownServicePurging OrganizationTeardownServiceState = "purging"
+	OrganizationTeardownServiceDone    OrganizationTeardownServiceState = "done"
+)
+
+// OrganizationTeardownService is one service the teardown asks to delete the
+// org's data. LastError is the failure of its latest call, "" after a call
+// that worked; the teardown keeps calling a failing service.
+type OrganizationTeardownService struct {
+	Name      string                           `json:"name"`
+	State     OrganizationTeardownServiceState `json:"state"`
+	LastError string                           `json:"last_error,omitempty"`
+}
+
+// OrganizationTeardown is the state of one organization's deletion. The org
+// is closed first: nobody can act in it and it is in no listing. Its data is
+// deleted after that, in the background.
+type OrganizationTeardown struct {
+	OrgID string                    `json:"org_id"`
+	Stage OrganizationTeardownStage `json:"stage"`
+	// LastError is the failure of the current stage's latest attempt outside
+	// the services, "" when it has none.
+	LastError string                        `json:"last_error,omitempty"`
+	Services  []OrganizationTeardownService `json:"services"`
+	StartedAt time.Time                     `json:"started_at"`
+	ClosedAt  *time.Time                    `json:"closed_at,omitempty"`
+	// PurgeAt is when the wait of a closed org is over and its data goes, or
+	// went. Unset for a deletion that does not wait.
+	PurgeAt *time.Time `json:"purge_at,omitempty"`
+	// SecondPurgeAt is when the services are asked to delete the org's data
+	// once more, for what reached them after the teardown. Unset when none
+	// is planned.
+	SecondPurgeAt *time.Time `json:"second_purge_at,omitempty"`
+}
+
+// DeleteOrganizationOptions is what a delete may ask for. SkipWait deletes a
+// production org's data at once instead of after its wait, and ends the wait
+// of one that is already waiting; platform admins only.
+type DeleteOrganizationOptions struct {
+	SkipWait bool `query:"skip_wait,omitempty"`
+}
+
 // RoleEntityPermission is a permission granted to a role for a specific entity.
 type RoleEntityPermission struct {
 	AuditFields
