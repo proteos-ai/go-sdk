@@ -23,6 +23,7 @@ type Client struct {
 	ToneProfiles                     *ToneProfileService
 	ConversationBriefs               *ConversationBriefService
 	Contacts                         *ContactService
+	Calls                            *CallService
 }
 
 // New builds a Client backed by the given *sdk.Client.
@@ -43,5 +44,6 @@ func New(c *sdk.Client) *Client {
 		ToneProfiles:                     &ToneProfileService{c: c},
 		ConversationBriefs:               &ConversationBriefService{c: c},
 		Contacts:                         &ContactService{c: c},
+		Calls:                            &CallService{c: c},
 	}
 }
